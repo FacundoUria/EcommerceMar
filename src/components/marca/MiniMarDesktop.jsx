@@ -22,6 +22,35 @@ const ALTO = 300;
 const BOTON = 56;
 const MARGEN = 24;
 
+// Geometría (px desde la esquina inferior derecha de la pantalla)
+const ANCHO = Math.round(ALTO * ASPECTO);
+const DEDO_POS = { der: ANCHO * (1 - DEDO.x), abajo: ALTO * (1 - DEDO.y) }; // pegada al borde de abajo
+// Botón abierto: a la izquierda y un poco arriba de la punta del dedo. Compacto: en la esquina.
+const ABIERTO_POS = { der: DEDO_POS.der + 6, abajo: DEDO_POS.abajo - 4 };
+const COMPACTO_POS = { der: MARGEN, abajo: MARGEN };
+
+// Lo que no tiene que tapar: [data-evitar-mini-mar] (letra chica, botones de las promos, mini-card de Skala del
+// hero…), con AIRE px de margen alrededor. Abierta, la figura + el botón + el globito; compacta, el botón con la
+// carita (asoma 12 px arriba a la izquierda). Cajas en px de la pantalla.
+const AIRE = 12;
+const cajaDesde = (W, H, der, abajo, ancho, alto) => ({ l: W - der - ancho, r: W - der, t: H - abajo - alto, b: H - abajo });
+function zonas(abierta, anchoGlobo) {
+  const W = document.documentElement.clientWidth; // sin la barra de scroll (como `fixed right-0`)
+  const H = window.innerHeight;
+  if (!abierta) return [cajaDesde(W, H, COMPACTO_POS.der, COMPACTO_POS.abajo, BOTON + 12, BOTON + 12)];
+  return [
+    cajaDesde(W, H, 0, 0, ANCHO, ALTO),
+    cajaDesde(W, H, ABIERTO_POS.der, ABIERTO_POS.abajo, BOTON + 10 + anchoGlobo, BOTON),
+  ];
+}
+function tapaAlgo(cajas) {
+  return [...document.querySelectorAll('[data-evitar-mini-mar]')].some((el) => {
+    const e = el.getBoundingClientRect();
+    if (!e.width || !e.height) return false;
+    return cajas.some((c) => e.left - AIRE < c.r && e.right + AIRE > c.l && e.top - AIRE < c.b && e.bottom + AIRE > c.t);
+  });
+}
+
 /**
  * La ilustración dibujada en un <canvas> y no en un <img>: aparece después de la carga y en páginas con
  * poco contenido (/carrito) pasaba a ser el elemento LCP (2.86 → 3.21 s). Un canvas no cuenta para el LCP.
@@ -68,8 +97,10 @@ function FiguraCanvas({ ancho, alto }) {
  *   sin hero, a los 300px de scroll o a los 8 s. Entra desde abajo con un rebote; a su izquierda, donde
  *   apunta el dedo, el botón de WhatsApp y el globito "¿Te ayudo a elegir?".
  * - A los 6 s se achica: queda el botón en la esquina con su carita. Hover (mouse) la vuelve a mostrar;
- *   tocar la carita abre el chat. Compacta, se esconde mientras se superpone con [data-evitar-mini-mar] (mini-card de
- *   Skala del hero).
+ *   tocar la carita abre el chat.
+ * - Nunca tapa lo marcado con [data-evitar-mini-mar] (letra chica y botones de las promos, card del regalo, mini-card
+ *   de Skala del hero…): abierta, si la figura o el globito lo pisan, se achica en el acto (y el hover no la vuelve
+ *   a abrir encima); compacta, el botón se esconde mientras dure la superposición.
  * - Con el footer en pantalla se achica sola (no tapa los links del footer).
  * - Oculta con el carrito, el quick view o los filtros abiertos (<html data-overlay="abierto">).
  * - Movimiento reducido: sin desplazamientos (MotionConfig reducedMotion="user"), solo fades.
@@ -79,7 +110,6 @@ function FiguraCanvas({ ancho, alto }) {
 export default function MiniMarDesktop() {
   const alto = ALTO;
   const boton = BOTON;
-  const margen = MARGEN;
   const { pathname } = useLocation();
   const [montada, setMontada] = useState(false);
   const [abierta, setAbierta] = useState(true);
@@ -87,6 +117,8 @@ export default function MiniMarDesktop() {
   const [chat, setChat] = useState(false); // ventana de chat abierta
   const timer = useRef(null);
   const imagen = useRef(null);
+  const globo = useRef(null);
+  const anchoGlobo = () => globo.current?.offsetWidth ?? 170;
 
   // La imagen se baja después del load y antes de mostrarla (el canvas no tiene "cargando": entraría vacío)
   useEffect(() => {
@@ -110,7 +142,11 @@ export default function MiniMarDesktop() {
     const mostrar = () => {
       if (hecho) return;
       hecho = true;
-      const listo = () => (imagen.current ?? Promise.resolve()).then(() => setMontada(true));
+      const listo = () =>
+        (imagen.current ?? Promise.resolve()).then(() => {
+          setAbierta(!tapaAlgo(zonas(true, anchoGlobo()))); // entra compacta si abierta taparía algo
+          setMontada(true);
+        });
       if (document.readyState === 'complete') listo();
       else window.addEventListener('load', () => setTimeout(listo, 50), { once: true });
     };
@@ -143,6 +179,7 @@ export default function MiniMarDesktop() {
     setChat(false);
   }, [pathname]);
   const abrir = (ms) => {
+    if (tapaAlgo(zonas(true, anchoGlobo()))) return; // abierta taparía algo marcado: queda compacta
     setAbierta(true);
     if (ms) cerrarEn(ms);
     else clearTimeout(timer.current);
@@ -168,26 +205,22 @@ export default function MiniMarDesktop() {
     setAbierta(false);
   }, [conFooter, montada]);
 
-  // Compacta: si el botón (con su carita) queda encima de algo marcado con data-evitar-mini-mar (la
-  // mini-card de Skala del hero, si la clienta vuelve arriba), se esconde mientras dure la superposición.
+  // Lo marcado con data-evitar-mini-mar siempre queda a la vista: abierta y encima de algo → se achica (y queda
+  // compacta: no rebota al seguir scrolleando); compacta y encima de algo → el botón se esconde mientras dure.
   useEffect(() => {
-    if (!montada || abierta) {
-      setTapando(false);
-      return;
-    }
-    const abajo = margen;
+    if (!montada) return;
     let raf = 0;
     const chequear = () => {
       raf = 0;
-      const W = window.innerWidth;
-      const H = window.innerHeight;
-      const AIRE = 12; // la carita asoma 12px arriba a la izquierda
-      const caja = { l: W - margen - boton - AIRE, r: W - margen, t: H - abajo - boton - AIRE, b: H - abajo };
-      const choca = [...document.querySelectorAll('[data-evitar-mini-mar]')].some((el) => {
-        const e = el.getBoundingClientRect();
-        return e.width && e.left < caja.r && e.right > caja.l && e.top < caja.b && e.bottom > caja.t;
-      });
-      setTapando(choca);
+      if (!abierta) {
+        setTapando(tapaAlgo(zonas(false)));
+        return;
+      }
+      setTapando(false);
+      if (tapaAlgo(zonas(true, anchoGlobo()))) {
+        clearTimeout(timer.current);
+        setAbierta(false);
+      }
     };
     const programar = () => !raf && (raf = requestAnimationFrame(chequear));
     chequear();
@@ -200,19 +233,15 @@ export default function MiniMarDesktop() {
       window.removeEventListener('scroll', programar);
       window.removeEventListener('resize', programar);
     };
-  }, [montada, abierta, margen, boton, pathname]);
+  }, [montada, abierta, pathname]);
 
   if (!montada) return null;
 
-  // Geometría (px desde la esquina inferior derecha de la pantalla)
-  const ancho = Math.round(alto * ASPECTO);
+  const ancho = ANCHO;
   const pie = 0; // pegada al borde de abajo
-  const dedo = { der: ancho * (1 - DEDO.x), abajo: pie + alto * (1 - DEDO.y) };
-  // Botón abierto: a la izquierda y un poco arriba de la punta del dedo. Compacto: en la esquina.
-  const abiertoPos = { der: dedo.der + 6, abajo: dedo.abajo - 4 };
-  const compactoPos = { der: margen, abajo: margen };
-  const dx = abiertoPos.der - compactoPos.der; // cuánto se corre a la derecha al achicarse
-  const dy = abiertoPos.abajo - compactoPos.abajo; // y hacia abajo
+  const abiertoPos = ABIERTO_POS;
+  const dx = ABIERTO_POS.der - COMPACTO_POS.der; // cuánto se corre a la derecha al achicarse
+  const dy = ABIERTO_POS.abajo - COMPACTO_POS.abajo; // y hacia abajo
 
   const hover = {
     onPointerEnter: (e) => e.pointerType === 'mouse' && !chat && abrir(0),
@@ -271,6 +300,7 @@ export default function MiniMarDesktop() {
 
         {/* Globito, a la izquierda del botón */}
         <m.span
+          ref={globo}
           aria-hidden="true"
           className="absolute top-1/2 right-[calc(100%+0.6rem)] -translate-y-1/2 rounded-2xl rounded-br-md bg-crema-card px-3.5 py-2 text-[13px] font-bold whitespace-nowrap text-tinta shadow-flotante ring-1 ring-linea"
           initial={{ opacity: 0, x: 8 }}

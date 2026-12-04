@@ -40,7 +40,7 @@ export default function Footer() {
             {NEGOCIO.direccion && <p>{NEGOCIO.direccion}</p>}
             {NEGOCIO.horarios && <p>{NEGOCIO.horarios}</p>}
             {/* Links de texto: el WhatsApp principal es mini Mar (desktop) / el botón central del bottom nav (mobile) */}
-            <div className={`flex flex-wrap gap-x-6 gap-y-2 font-semibold ${NEGOCIO.direccion || NEGOCIO.horarios ? 'mt-4' : ''}`}>
+            <div data-evitar-mini-mar className={`flex flex-wrap gap-x-6 gap-y-2 font-semibold ${NEGOCIO.direccion || NEGOCIO.horarios ? 'mt-4' : ''}`}>
               <a href={whatsappCon()} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-tinta transition-colors hover:text-verde">
                 <Icon name="whatsapp" size={17} /> WhatsApp
               </a>

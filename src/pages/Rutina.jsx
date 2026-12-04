@@ -277,7 +277,8 @@ export default function Rutina() {
               <span className="text-sm font-extrabold tracking-[0.18em] text-tinta uppercase">Total</span>
               <Total valor={total} className="text-3xl" />
             </div>
-            <button type="button" onClick={agregarRutina} disabled={!elegidos.length} className="btn btn-primario mt-4 w-full">
+            {/* El resumen es sticky: con varios productos el botón queda abajo a la derecha (la mini Mar no lo tapa) */}
+            <button type="button" onClick={agregarRutina} disabled={!elegidos.length} data-evitar-mini-mar className="btn btn-primario mt-4 w-full">
               <Roll>
                 <Icon name="carrito" size={18} /> Agregar rutina
               </Roll>

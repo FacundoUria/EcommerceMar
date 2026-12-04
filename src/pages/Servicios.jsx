@@ -136,6 +136,7 @@ function CardServicio({ servicio: s }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`¡Reservar! ${s.nombre} por WhatsApp`}
+            data-evitar-mini-mar
             className="btn btn-primario w-full"
           >
             <Roll>

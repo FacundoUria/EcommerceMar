@@ -74,7 +74,10 @@ export default function EspecialNavidad({ enInicio = false, sinFondo = false }) 
             </Reveal>
           ))}
         </ul>
-        <p className="mt-4 text-sm leading-relaxed text-texto-suave">{NAVIDAD.letraChica}</p>
+        {/* Letra chica: la mini Mar de desktop nunca la tapa (w-fit: la caja mide lo que el texto, no toda la fila) */}
+        <p data-evitar-mini-mar className="mt-4 w-fit text-sm leading-relaxed text-texto-suave">
+          {NAVIDAD.letraChica}
+        </p>
         {enInicio && <TiendaNavidad />}
       </div>
     </section>
@@ -146,7 +149,7 @@ function Destacado({ producto, bajada }) {
         {bajada && <p className="text-[15px] leading-relaxed text-texto-suave">{bajada}</p>}
         <Precio as="p" valor={producto.precio} desde={producto.desde} antes={producto.precioAntes} className="mt-auto pt-3 text-3xl text-tinta" />
         {producto.sinStock && <p className="text-sm font-bold tracking-wide text-red-800 uppercase">Sin stock</p>}
-        <div className="mt-3 grid grid-cols-2 gap-2">
+        <div data-evitar-mini-mar className="mt-3 grid grid-cols-2 gap-2">
           {producto.sinStock ? null : elegir ? (
             <Link to={url} className="btn btn-primario py-3 text-[15px]">
               <Roll>Elegir</Roll>
@@ -167,10 +170,12 @@ function Destacado({ producto, bajada }) {
   );
 }
 
-/** Regalo con la compra (no se vende): foto, "Regalo con tu compra desde $ X" y la letra chica. */
+/** Regalo con la compra (no se vende): foto, "Regalo con tu compra desde $ X" y la letra chica (la mini Mar de
+ * desktop nunca tapa la card). */
 function CardRegalo({ regalo }) {
   return (
     <article
+      data-evitar-mini-mar
       style={{ '--color-producto': colorDe(regalo.imagen) }}
       className="card borde-producto relative flex h-full items-center gap-4 overflow-hidden rounded-3xl p-4 sm:p-5 lg:flex-col lg:justify-center lg:gap-5 lg:p-6 lg:text-center"
     >
@@ -234,7 +239,7 @@ function Opcion({ opcion }) {
         href={whatsappCon(textoNavidad(NAVIDAD.mensaje, opcion))}
         target="_blank"
         rel="noopener noreferrer"
-        data-evitar-mini-mar // mini Mar compacta (desktop) no tapa el botón
+        data-evitar-mini-mar // la mini Mar (desktop) no tapa el botón
         className="btn btn-primario mt-5 w-full py-3.5 text-[15px]"
       >
         <Roll>

@@ -257,6 +257,7 @@ function Detalle({ producto }) {
                 {x.titulo}
               </label>
               <select
+                data-evitar-mini-mar
                 id={`eleccion-${i}`}
                 value={elegidas[x.clave] ?? ''}
                 onChange={(ev) => {
@@ -317,6 +318,7 @@ function Detalle({ producto }) {
                       role="radio"
                       aria-checked={activa}
                       aria-disabled={agotada || undefined}
+                      data-evitar-mini-mar // la mini Mar de desktop no tapa las variantes
                       onClick={() => !agotada && elegir(v)}
                       onMouseEnter={() => !agotada && setPreview(v)}
                       onFocus={() => !agotada && setPreview(v)}
@@ -344,8 +346,8 @@ function Detalle({ producto }) {
             </div>
           )}
 
-          {/* Cantidad + agregar (desktop / en flujo) */}
-          <div className="hidden items-center gap-3 md:flex">
+          {/* Cantidad + agregar (desktop / en flujo; la mini Mar de desktop no los tapa) */}
+          <div data-evitar-mini-mar className="hidden items-center gap-3 md:flex">
             <QuantityStepper value={cantidad} onChange={setCantidad} />
             <button type="button" onClick={agregarAlCarrito} disabled={producto.sinStock} className="btn btn-primario flex-1 py-4 text-base disabled:opacity-50">
               {producto.sinStock ? (
@@ -361,6 +363,7 @@ function Detalle({ producto }) {
             href={consulta}
             target="_blank"
             rel="noopener noreferrer"
+            data-evitar-mini-mar
             className="mt-3 hidden w-fit items-center gap-1.5 text-sm font-semibold text-verde underline-offset-4 hover:underline md:inline-flex"
           >
             <Icon name="whatsapp" size={16} /> ¿Dudas? Consultale a Mar

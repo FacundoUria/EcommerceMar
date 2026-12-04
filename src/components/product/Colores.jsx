@@ -28,6 +28,7 @@ export default function SelectorColores({ variantes, seleccionada, onSelect, onP
             role="radio"
             aria-checked={activa}
             aria-disabled={agotada || undefined}
+            data-evitar-mini-mar // la mini Mar de desktop no tapa los colores (la ficha es el único lugar que lo usa)
             aria-label={`${detalle ? `${color}, ${detalle}` : color}${agotada ? ', agotado' : ''}`}
             onClick={() => !agotada && onSelect?.(v)}
             onMouseEnter={() => !agotada && onPreview?.(v)}

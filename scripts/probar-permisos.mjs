@@ -4,12 +4,14 @@
 //   1. sin login (publishable key, como la tienda)
 //   2. logueado con una cuenta que NO está en admins
 //   3. logueado como admin
-// En cada tabla (categorías, productos, variantes, servicios, datos de fotos, admins) intenta crear, editar y borrar, y en el
+// En cada tabla (categorías, productos, variantes, servicios, datos de fotos, regalos, admins) intenta crear, editar y borrar, y en el
 // bucket "productos" subir y borrar una foto. Además, si puede ver un producto oculto. Lo que "pasó" se
 // verifica después con la secret key (con RLS un update sin permiso no da error: afecta 0 filas).
 //
 // Crea dos usuarios de prueba (@example.com), filas y un archivo de prueba (ids "prueba-permisos-…"), y al
 // final BORRA todo lo que creó, aunque algo falle. Usa la secret key del .env (nunca se imprime).
+// Regalos: la prueba usa sus propias filas (nunca toca el regalo de verdad). Se lee con cualquier rol; solo el admin
+// la edita (el mismo update que «Guardar cambios» del panel) y nadie la crea ni la borra por la API.
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import sharp from 'sharp';
@@ -50,12 +52,16 @@ async function limpiar() {
   await db.from('servicios').delete().like('id', `${P}%`);
   await db.from('admins').delete().like('email', `prueba-panel-%-${T}@example.com`);
   await db.from('fotos').delete().like('url', `%/fotos/${P}-%`);
+  if (conRegalos) await db.from('regalos').delete().like('id', `${P}%`);
   const { data: archivos } = await db.storage.from('productos').list('fotos', { search: P });
   if (archivos?.length) await db.storage.from('productos').remove(archivos.map((a) => `fotos/${a.name}`));
   for (const id of usuarios) await db.auth.admin.deleteUser(id);
 }
 
 const resultados = []; // { prueba, rol, pudo }
+// Sin la tabla (falta supabase/migraciones/2026-12-04-regalo-y-edicion-limitada.sql) se saltea
+const conRegalos = !(await db.from('regalos').select('id').limit(1)).error;
+const REGALO_PRUEBA = { activo: true, minimo: 50000, desde: '2026-12-01T00:00:00-03:00', hasta: '2026-12-31T23:59:59-03:00' };
 const ROLES = ['sinLogin', 'comun', 'admin'];
 
 try {
@@ -85,6 +91,7 @@ try {
     ok(await db.from('servicios').insert({ id: `${id}-serv`, nombre: 'Prueba', grupo: 'Prueba', activo: false, orden: 999 }), 'fixture servicio');
     ok(await db.storage.from('productos').upload(`fotos/${id}-fija.webp`, foto, { contentType: 'image/webp' }), 'fixture foto');
     ok(await db.from('fotos').insert({ url: urlFoto(`${rol}-fija`), color: '#3e6450', fondo: 'escena' }), 'fixture datos de foto');
+    if (conRegalos) ok(await db.from('regalos').insert({ id: `${id}-regalo`, ...REGALO_PRUEBA }), 'fixture regalo');
 
     // Ver un producto oculto
     const { data: vistos } = await c.from('productos').select('id').eq('id', `${id}-prod`);
@@ -120,6 +127,19 @@ try {
     await c.from('fotos').update({ color: '#654321' }).eq('url', urlFoto(`${rol}-fija`));
     anotar('Datos de fotos: editar', ok(await db.from('fotos').select('color').eq('url', urlFoto(`${rol}-fija`)), 'v')[0]?.color === '#654321');
 
+    if (conRegalos) {
+      const { data: leidos } = await c.from('regalos').select('id, activo, minimo').eq('id', `${id}-regalo`);
+      anotar('Regalo: leer', (leidos?.length ?? 0) > 0);
+      await c.from('regalos').insert({ id: `${id}-regalo2`, ...REGALO_PRUEBA });
+      anotar('Regalo: crear', ok(await db.from('regalos').select('id').eq('id', `${id}-regalo2`), 'v').length > 0);
+      // Lo mismo que guarda el panel (src/admin/datos.js, guardarRegalo): «Agotado» + monto y fechas
+      await c.from('regalos').update({ ...REGALO_PRUEBA, activo: false, minimo: 60000 }).eq('id', `${id}-regalo`).select('id');
+      const [r] = ok(await db.from('regalos').select('activo, minimo').eq('id', `${id}-regalo`), 'v');
+      anotar('Regalo: apagar y editar', r?.activo === false && r?.minimo === 60000);
+      await c.from('regalos').delete().eq('id', `${id}-regalo`);
+      anotar('Regalo: borrar', ok(await db.from('regalos').select('id').eq('id', `${id}-regalo`), 'v').length === 0);
+    }
+
     // Fotos: subir y borrar
     const subida = await c.storage.from('productos').upload(`fotos/${id}-nueva.webp`, foto, { contentType: 'image/webp' });
     anotar('Fotos: subir', !subida.error);
@@ -146,7 +166,10 @@ try {
 }
 
 // ── Resultado ──
-const esperado = (prueba, rol) => rol === 'admin' && prueba !== 'Admins: agregarse';
+// Todos leen el regalo; nadie (ni el admin) agrega admins ni crea o borra regalos por la API
+const TODOS = new Set(['Regalo: leer']);
+const NADIE = new Set(['Admins: agregarse', 'Regalo: crear', 'Regalo: borrar']);
+const esperado = (prueba, rol) => TODOS.has(prueba) || (rol === 'admin' && !NADIE.has(prueba));
 const pruebas = [...new Set(resultados.map((r) => r.prueba))];
 const celda = (pudo, bien) => `${pudo ? 'SÍ' : 'no'}${bien ? '' : ' ❌'}`.padEnd(12);
 console.log(`\n  ${'¿Pudo…?'.padEnd(26)}${'Sin login'.padEnd(12)}${'No admin'.padEnd(12)}${'Admin'.padEnd(12)}`);
@@ -163,6 +186,6 @@ for (const prueba of pruebas) {
 console.log(
   fallas
     ? `\n❌ ${fallas} resultado(s) distintos de lo esperado.`
-    : '\n✓ Todo como debe ser: sin login y sin permiso no pueden escribir nada; el admin sí (menos agregarse admins).\n  Todo lo de prueba (usuarios, filas y fotos) ya se borró.',
+    : `\n✓ Todo como debe ser: sin login y sin permiso no pueden escribir nada; el admin sí (menos agregarse admins${conRegalos ? ' y crear o borrar regalos' : ''}).\n  Todo lo de prueba (usuarios, filas y fotos) ya se borró.${conRegalos ? '' : '\n  (Sin la tabla regalos: falta la migración del 04/12.)'}`,
 );
 process.exitCode = fallas ? 1 : 0;

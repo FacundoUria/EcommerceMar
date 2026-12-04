@@ -56,7 +56,8 @@ create index if not exists productos_categoria_idx on public.productos (categori
 
 -- Promociones (nov 2026, Black Friday): entre promo_desde y promo_hasta la tienda muestra precio_promo (o el
 -- precio, si no hay) con "Antes $ precio_antes" tachado y el cartel promo_nombre. Fuera de fechas, todo vuelve
--- solo a lo normal. solo_en_promo = el producto (un kit) se ve únicamente mientras dura su promo.
+-- solo a lo normal. promo_hasta null = sin último día (dura hasta que Mar la saca: «precio de lanzamiento» del
+-- Calendario de Adviento, dic 2026). solo_en_promo = el producto (un kit) se ve únicamente mientras dura su promo.
 -- elecciones: lo que se elige al comprar un kit [{ "titulo": "Elegí tu shampoo", "clave": "Shampoo",
 -- "opciones": ["…", "…"] }]; incluye: qué trae el kit (un renglón por cosa).
 alter table public.productos add column if not exists precio_promo  integer check (precio_promo >= 0);
@@ -86,6 +87,8 @@ alter table public.productos add column if not exists agotado boolean not null d
 -- Paso de /rutina del producto (nov 2026): null = el de su categoría. Así una categoría sin paso (Cepillos) puede
 -- tener productos en un paso (los cepillos definidores en el 3, Definir).
 alter table public.productos add column if not exists paso smallint check (paso between 1 and 4);
+-- Etiqueta «Edición limitada» (dic 2026, Calendario de Adviento): píldora en la ficha, la vista rápida y la card.
+alter table public.productos add column if not exists edicion_limitada boolean not null default false;
 
 create table if not exists public.variantes (
   id          uuid primary key default gen_random_uuid(),
@@ -133,6 +136,19 @@ create table if not exists public.fotos (
   creado timestamptz not null default now()
 );
 
+-- Regalo con la compra (dic 2026: Óleo Bifásico edición especial). Mar lo prende / apaga («agotado»), y cambia el
+-- monto mínimo (subtotal de productos, sin envío) y las fechas desde /admin. Nombre, foto y textos: src/config/regalo.js.
+create table if not exists public.regalos (
+  id          text primary key check (id ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  activo      boolean not null default true,
+  minimo      integer not null check (minimo > 0),
+  desde       timestamptz not null,
+  hasta       timestamptz not null,
+  creado      timestamptz not null default now(),
+  actualizado timestamptz not null default now(),
+  constraint regalos_fechas check (hasta > desde)
+);
+
 create table if not exists public.admins (
   email  text primary key check (email = lower(trim(email)) and email like '%_@_%'),
   creado timestamptz not null default now()
@@ -154,6 +170,10 @@ create trigger tocar_actualizado before update on public.variantes
 
 drop trigger if exists tocar_actualizado on public.servicios;
 create trigger tocar_actualizado before update on public.servicios
+  for each row execute function public.tocar_actualizado();
+
+drop trigger if exists tocar_actualizado on public.regalos;
+create trigger tocar_actualizado before update on public.regalos
   for each row execute function public.tocar_actualizado();
 
 -- ───────────────────────────── ¿Es admin? ─────────────────────────────
@@ -178,14 +198,17 @@ grant execute on function public.es_admin() to authenticated, service_role;
 
 grant usage on schema public to anon, authenticated, service_role;
 
-revoke all on public.categorias, public.productos, public.variantes, public.servicios, public.fotos, public.admins
+revoke all on public.categorias, public.productos, public.variantes, public.servicios, public.fotos, public.regalos, public.admins
   from anon, authenticated;
 
 grant select on public.categorias, public.productos, public.variantes, public.servicios, public.fotos to anon, authenticated;
 grant insert, update, delete on public.categorias, public.productos, public.variantes, public.servicios, public.fotos to authenticated;
 grant select on public.admins to authenticated;
+-- El regalo: lo lee cualquiera; los admins solo lo cambian (se carga desde el SQL Editor, no se crea ni se borra por la API)
+grant select on public.regalos to anon, authenticated;
+grant update on public.regalos to authenticated;
 
-grant all on public.categorias, public.productos, public.variantes, public.servicios, public.fotos, public.admins to service_role;
+grant all on public.categorias, public.productos, public.variantes, public.servicios, public.fotos, public.regalos, public.admins to service_role;
 
 -- ───────────────────────────── RLS ─────────────────────────────
 
@@ -194,6 +217,7 @@ alter table public.productos  enable row level security;
 alter table public.variantes  enable row level security;
 alter table public.servicios  enable row level security;
 alter table public.fotos      enable row level security;
+alter table public.regalos    enable row level security;
 alter table public.admins     enable row level security;
 
 -- categorías
@@ -242,6 +266,15 @@ drop policy if exists "fotos: admins todo" on public.fotos;
 create policy "fotos: admins todo" on public.fotos
   for all to authenticated using ((select public.es_admin())) with check ((select public.es_admin()));
 
+-- regalos: la tienda lee el regalo (y decide si se muestra); los admins lo cambian
+drop policy if exists "regalos: lectura publica" on public.regalos;
+create policy "regalos: lectura publica" on public.regalos
+  for select to anon, authenticated using (true);
+
+drop policy if exists "regalos: admins editan" on public.regalos;
+create policy "regalos: admins editan" on public.regalos
+  for update to authenticated using ((select public.es_admin())) with check ((select public.es_admin()));
+
 -- admins: cada usuario ve solo su propia fila. Sin escritura por la API (se cargan desde el SQL Editor).
 drop policy if exists "admins: cada uno ve la suya" on public.admins;
 create policy "admins: cada uno ve la suya" on public.admins
@@ -275,6 +308,12 @@ create policy "productos: admins reemplazan" on storage.objects
 drop policy if exists "productos: admins borran" on storage.objects;
 create policy "productos: admins borran" on storage.objects
   for delete to authenticated using (bucket_id = 'productos' and (select public.es_admin()));
+
+-- ───────────────────────────── Regalo ─────────────────────────────
+-- Óleo Bifásico edición especial (Navidad 2026): desde $ 50.000, solo en diciembre. Solo si no está (no pisa lo de Mar).
+insert into public.regalos (id, activo, minimo, desde, hasta)
+values ('oleo-bifasico-navidad', true, 50000, '2026-12-04T00:00:00-03:00', '2026-12-31T23:59:59-03:00')
+on conflict (id) do nothing;
 
 -- ───────────────────────────── Admins ─────────────────────────────
 -- Para la etapa 2 (panel). Descomentar con el email real de Mar (en minúsculas) y correr:

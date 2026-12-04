@@ -2416,7 +2416,7 @@
    "perfumado": false,
    "llavero_regalo": false,
    "llavero_colores": null,
-   "agotado": true,
+   "agotado": false,
    "paso": null,
    "precio_promo": null,
    "precio_antes": null,
@@ -3401,7 +3401,7 @@
    "perfumado": false,
    "llavero_regalo": false,
    "llavero_colores": null,
-   "agotado": true,
+   "agotado": false,
    "paso": null,
    "precio_promo": null,
    "precio_antes": null,
@@ -4304,6 +4304,37 @@
    "incluye": null,
    "elecciones": [],
    "variantes": []
+  },
+  {
+   "id": "calendario-de-adviento",
+   "nombre": "Calendario de Adviento Dream Hair",
+   "nombre_corto": "Calendario de Adviento",
+   "marca": "Dream Hair",
+   "categoria_id": "promos",
+   "precio": 49000,
+   "tamano": null,
+   "alias": [
+    "regalo de navidad",
+    "caja de sorpresas"
+   ],
+   "destacado": false,
+   "fotos": [
+    "https://muyuflkkgkndkybratso.supabase.co/storage/v1/object/public/productos/fotos/bf27fc5b-520a-4d55-88e0-48ea1cdba7fc-965.webp"
+   ],
+   "perfumado": false,
+   "llavero_regalo": false,
+   "llavero_colores": null,
+   "agotado": false,
+   "paso": null,
+   "precio_promo": null,
+   "precio_antes": 65000,
+   "promo_nombre": "Lanzamiento",
+   "promo_desde": "2026-12-04T03:00:00+00:00",
+   "promo_hasta": null,
+   "solo_en_promo": false,
+   "incluye": null,
+   "elecciones": [],
+   "variantes": []
   }
  ],
  "servicios": [
@@ -4569,6 +4600,11 @@
    "fondo": "blanco"
   },
   {
+   "url": "https://muyuflkkgkndkybratso.supabase.co/storage/v1/object/public/productos/fotos/4e1ecece-867f-415b-8f1f-82be55b06d22-678.webp",
+   "color": "#d3575b",
+   "fondo": "escena"
+  },
+  {
    "url": "https://muyuflkkgkndkybratso.supabase.co/storage/v1/object/public/productos/fotos/51ceeb91-cdee-451f-a7c8-68de5e3b6b7e-447.webp",
    "color": "#452b18",
    "fondo": "escena"
@@ -4804,6 +4840,11 @@
    "fondo": "blanco"
   },
   {
+   "url": "https://muyuflkkgkndkybratso.supabase.co/storage/v1/object/public/productos/fotos/bf27fc5b-520a-4d55-88e0-48ea1cdba7fc-965.webp",
+   "color": "#e9d7c8",
+   "fondo": "escena"
+  },
+  {
    "url": "https://muyuflkkgkndkybratso.supabase.co/storage/v1/object/public/productos/fotos/bfc8c3c6-9f72-44cb-b32f-285ed5062177-447.webp",
    "color": "#ebe3da",
    "fondo": "escena"
@@ -4943,5 +4984,6 @@
    "color": "#fac499",
    "fondo": "escena"
   }
- ]
+ ],
+ "regalos": null
 }

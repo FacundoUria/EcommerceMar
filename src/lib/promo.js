@@ -39,11 +39,14 @@ export const ahoraPromo = () => {
 
 const ms = (f) => (f ? Date.parse(f) : NaN);
 
-/** ¿Está vigente entre `desde` y `hasta` (ISO)? Sin alguna de las dos fechas, no. */
+/**
+ * ¿Está vigente entre `desde` y `hasta` (ISO)? Sin `desde`, no. Sin `hasta`: desde `desde` y sin último día
+ * (dura hasta que Mar la saca, p. ej. el precio de lanzamiento del Calendario de Adviento).
+ */
 export function vigente(desde, hasta, t = ahoraPromo()) {
   const d = ms(desde);
-  const h = ms(hasta);
-  return Number.isFinite(d) && Number.isFinite(h) && t >= d && t <= h;
+  const h = hasta ? ms(hasta) : Infinity;
+  return Number.isFinite(d) && !Number.isNaN(h) && t >= d && t <= h;
 }
 
 /** ¿Está en curso la campaña de toda la tienda (barra de anuncio, forma de pago, pedido)? */
@@ -52,17 +55,18 @@ export const campanaActiva = (t = ahoraPromo()) => vigente(CAMPANA.desde, CAMPAN
 /** ¿Está en curso el Especial de Navidad (inicio, /servicios y barra de anuncio)? Puede convivir con la campaña. */
 export const navidadActiva = (t = ahoraPromo()) => vigente(NAVIDAD.desde, NAVIDAD.hasta, t);
 
-/** Próximo momento (ms) en que empieza o termina alguna de estas promos, o null. */
+/** Próximo momento (ms) en que empieza o termina alguna de estas promos ([{ desde, hasta }], null se saltea), o null. */
 export function proximoCambio(rangos, t = ahoraPromo()) {
   let prox = null;
-  for (const { desde, hasta } of rangos) {
+  for (const { desde, hasta } of rangos.filter(Boolean)) {
     for (const f of [ms(desde), ms(hasta) + 1000]) if (Number.isFinite(f) && f > t && (prox === null || f < prox)) prox = f;
   }
   return prox;
 }
 
-/** "Termina hoy" / "Termina mañana" / "Termina en 3 días" (días de calendario de Argentina). */
+/** "Termina hoy" / "Termina mañana" / "Termina en 3 días" (días de calendario de Argentina). Sin fin: null. */
 export function terminaEn(hasta, t = ahoraPromo()) {
+  if (!hasta) return null;
   const dia = (x) => Math.floor((x - 3 * 3600 * 1000) / 86400000); // día en hora argentina (-03:00)
   const n = dia(ms(hasta)) - dia(t);
   if (n <= 0) return 'Termina hoy';

@@ -15,6 +15,7 @@ import { categoriaDeFila, productoDeFila, servicioDeFila } from '../lib/catalogo
 import { consultarCatalogo, consultarDescripciones, consultarLqip } from '../lib/consultas.js';
 import { registrarFotos } from '../lib/imagenes.js';
 import { ahoraPromo, proximoCambio } from '../lib/promo.js';
+import { rangoRegalo, regaloDe } from '../lib/regalo.js';
 
 const ESPERA_MAX = 3000; // primera visita: cuánto se espera a Supabase antes de usar el respaldo local
 const REVALIDAR_CADA = 5 * 60 * 1000; // al volver a la pestaña
@@ -155,11 +156,14 @@ const visibles = (products) => products.filter((p) => p.activo !== false);
 /**
  * Filas (de Supabase o del respaldo) → catálogo de la web. Categorías: solo las que tienen productos visibles
  * (una categoría nueva y vacía no aparece en la tienda) y, si no tienen portada, la foto de su primer producto.
+ * `regalo`: el regalo con la compra vigente (lib/regalo.js), o null.
  */
 function armarCatalogo(f) {
   registrarFotos(f.fotos); // color y fondo de las fotos subidas desde el panel (antes de que las dibuje la UI)
   const t = ahoraPromo();
-  programarCambioDePromo(f.productos, t);
+  // (copias viejas y respaldos sin `regalos`: undefined = como si la base no tuviera la tabla)
+  const regalos = f.regalos ?? null;
+  programarCambioDePromo([...f.productos.map((p) => ({ desde: p.promo_desde, hasta: p.promo_hasta })), rangoRegalo(regalos)], t);
   // Paso de /rutina de cada producto: el suyo (Mar lo elige en /admin) o, si no tiene, el de su categoría
   const pasoCat = new Map(f.categorias.map((c) => [c.id, c.paso ?? null]));
   const products = visibles(f.productos.map((p) => productoDeFila(p, f.productos, t))).map((p) => {
@@ -173,16 +177,16 @@ function armarCatalogo(f) {
     .map(categoriaDeFila)
     .filter((c) => primero.has(c.id))
     .map((c) => (c.imagen ? c : { ...c, imagen: primero.get(c.id).imagen }));
-  return { products, categories, services: f.servicios.map(servicioDeFila) };
+  return { products, categories, services: f.servicios.map(servicioDeFila), regalo: regaloDe(regalos, t) };
 }
 
-// Las promos se prenden y se apagan solas: cuando empieza o termina alguna, se vuelve a armar el catálogo
-// (precios, kits visibles) y los hooks y el carrito se actualizan como con una versión nueva.
+// Las promos (y el regalo) se prenden y se apagan solas: cuando empieza o termina alguna, se vuelve a armar el
+// catálogo (precios, kits visibles, regalo) y los hooks y el carrito se actualizan como con una versión nueva.
 let cambioDePromo = null;
-function programarCambioDePromo(filas, t) {
+function programarCambioDePromo(rangos, t) {
   if (typeof window === 'undefined') return;
   clearTimeout(cambioDePromo);
-  const prox = proximoCambio(filas.map((p) => ({ desde: p.promo_desde, hasta: p.promo_hasta })), t);
+  const prox = proximoCambio(rangos, t);
   // setTimeout no acepta más de ~24 días; más allá, se vuelve a calcular en la próxima carga
   if (prox !== null && prox - t < 20 * 86400000) cambioDePromo = setTimeout(() => catalogo.rearmar(), prox - t + 50);
 }
@@ -255,6 +259,14 @@ export async function getServiceGroups() {
   const { services } = await catalogo.cargar();
   const titulos = [...new Set(services.map((s) => s.grupo))];
   return titulos.map((titulo) => ({ titulo, servicios: services.filter((s) => s.grupo === titulo) }));
+}
+
+/**
+ * Regalo con la compra vigente ({ id, nombre, detalle, imagen, minimo, hasta }), o null (apagado por Mar, fuera
+ * de fecha). Nombre, foto y textos en config/regalo.js; prendido, mínimo y fechas, en Supabase (/admin).
+ */
+export async function getRegalo() {
+  return (await catalogo.cargar()).regalo;
 }
 
 /** Reseñas de clientas (home). Locales: no están en Supabase. */

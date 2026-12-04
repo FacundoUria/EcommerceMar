@@ -26,6 +26,7 @@ import { DEMORA_INTRO } from '../components/marca/IntroMarca.jsx';
 import { campanaActiva } from '../lib/promo.js';
 import { useNavidadActiva } from '../hooks/useCampana.js';
 import { CAMPANA } from '../config/promo.js';
+import { NAVIDAD } from '../config/navidad.js';
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -68,11 +69,14 @@ const EspecialNavidad = lazy(() => import('../components/promo/EspecialNavidad.j
 function Especiales() {
   const navidad = useNavidadActiva();
   const { data: productos } = useProducts();
-  const enPromo = productos?.filter((p) => p.promo) ?? [];
+  // Los destacados de Navidad (Calendario de Adviento) van en su sección: no se repiten en la de promos
+  const deNavidad = new Set(navidad ? NAVIDAD.destacados.map((d) => d.id) : []);
+  const enPromo = productos?.filter((p) => p.promo && !deNavidad.has(p.id)) ?? [];
   if (!navidad && !enPromo.length) return null;
   const juntas = navidad && enPromo.length > 0;
   const campana = campanaActiva();
-  const hasta = campana ? CAMPANA.hasta : enPromo.map((p) => p.promo.hasta).sort()[0];
+  // La que termina primero (las promos sin último día no cuentan; si son todas así, no hay "Termina en…")
+  const hasta = campana ? CAMPANA.hasta : (enPromo.map((p) => p.promo.hasta).filter(Boolean).sort()[0] ?? null);
   return (
     <div className={juntas ? 'fondo-salvia' : undefined}>
       {enPromo.length > 0 && (

@@ -23,6 +23,11 @@ export const NAVIDAD = {
   ],
   letraChica: 'Válido para canjear durante diciembre con turno previo. Reservá con tu código.',
 
+  // Productos de la tienda destacados en la sección del inicio (debajo de los combos), por id, con una bajada
+  // corta. Si Mar lo oculta o lo borra, no se ve. Mientras dura la Navidad no se repiten en la sección de promos.
+  // Al lado va el regalo con la compra (config/regalo.js), si está activo.
+  destacados: [{ id: 'calendario-de-adviento', bajada: '¡12 sorpresas para abrir hasta Navidad!' }],
+
   // Barra de anuncio (reemplaza a los mensajes de siempre mientras dura; con el Black Friday, rotan los dos). En
   // mobile va partida en dos.
   anuncio: '🎄 Súper combo navideño · corte + ozono o infrarrojo {precio} · reservá con tu código',

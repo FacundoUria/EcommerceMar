@@ -15,6 +15,7 @@ import { BarraGuardar, DialogoBorrar, EncabezadoForm, ErrorCarga, SubirBajar } f
 import { Boton, Campo, Cargando, Dialogo, ENTRADA, EntradaPrecio, Insignia, Interruptor, useAvisos } from './ui.jsx';
 import { formatPrecio, leerPrecio, mensajeError, normalizar, textoPrecio } from './util.js';
 import { vigente } from '../lib/promo.js';
+import { TarjetaRegalo } from './Regalo.jsx';
 
 /**
  * Kit (o producto) "solo durante la promoción" que hoy está fuera de fecha: la tienda no lo muestra aunque esté
@@ -65,6 +66,8 @@ export function ListaProductos() {
       <Enlace to="/admin/productos/nuevo" className="btn-primario flex min-h-14 w-full items-center justify-center rounded-2xl text-lg font-bold text-arena">
         ＋ Nuevo producto
       </Enlace>
+      {/* Regalo con la compra (Óleo Bifásico): prenderlo / apagarlo, monto mínimo y fechas */}
+      <TarjetaRegalo />
 
       <div className="space-y-3">
         <label className="block">
@@ -158,6 +161,7 @@ const aForm = (p) => ({
   perfumado: Boolean(p?.perfumado),
   llavero: Boolean(p?.llavero_regalo),
   llaveroColores: p?.llavero_colores ?? '',
+  limitada: Boolean(p?.edicion_limitada), // "Edición limitada" (supabase/migraciones/2026-12-04-regalo-y-edicion-limitada.sql)
   activo: p ? p.activo : true,
   // Sin stock del producto entero y paso propio de la rutina (supabase/migraciones/2026-11-25-stock-y-paso-por-producto.sql)
   agotado: Boolean(p?.agotado),
@@ -178,11 +182,12 @@ const aForm = (p) => ({
 });
 
 const limpio = (s) => s.trim() || null;
-// conPromo / conEtiquetas / conAgotado / conPorProducto: la base ya tiene esas columnas (supabase/migraciones/
-// 2026-11-23-promos.sql, 2026-11-24-etiquetas.sql, 2026-11-24-variantes-agotadas.sql y
-// 2026-11-25-stock-y-paso-por-producto.sql)
-const aDatos = (f, original, { conPromo, conEtiquetas, conAgotado, conPorProducto }) => ({
+// conPromo / conEtiquetas / conAgotado / conPorProducto / conLimitada: la base ya tiene esas columnas
+// (supabase/migraciones/2026-11-23-promos.sql, 2026-11-24-etiquetas.sql, 2026-11-24-variantes-agotadas.sql,
+// 2026-11-25-stock-y-paso-por-producto.sql y 2026-12-04-regalo-y-edicion-limitada.sql)
+const aDatos = (f, original, { conPromo, conEtiquetas, conAgotado, conPorProducto, conLimitada }) => ({
   ...(conPromo && aDatosPromo(f.promo)),
+  ...(conLimitada && { edicion_limitada: f.limitada }),
   ...(conPorProducto && { agotado: f.agotado, paso: f.paso }),
   ...(conEtiquetas && { perfumado: f.perfumado, llavero_regalo: f.llavero, llavero_colores: f.llavero ? limpio(f.llaveroColores) : null }),
   nombre: f.nombre.trim(),
@@ -352,7 +357,7 @@ function Formulario({ original, datos, recargar }) {
     setDialogo(null);
     try {
       const f = comoOculto ? { ...form, activo: false } : form;
-      const d = aDatos(f, original, { conPromo, conEtiquetas, conAgotado, conPorProducto });
+      const d = aDatos(f, original, { conPromo, conEtiquetas, conAgotado, conPorProducto, conLimitada });
       const id = await guardarProducto(d, original, datos.productos);
       // Fotos que dejaron de usarse (las reemplazadas o quitadas): se borran del bucket
       const usadas = new Set([...d.fotos, ...d.variantes.map((v) => v.foto)]);
@@ -404,6 +409,7 @@ function Formulario({ original, datos, recargar }) {
   const conEtiquetas = datos.productos.some((p) => 'perfumado' in p);
   const conAgotado = datos.productos.some((p) => p.variantes?.some((v) => 'agotado' in v));
   const conPorProducto = datos.productos.some((p) => 'paso' in p);
+  const conLimitada = datos.productos.some((p) => 'edicion_limitada' in p);
   const pasoCategoria = PASOS_RUTINA.find((p) => p.paso === datos.categorias.find((c) => c.id === form.categoria)?.paso);
   const precioProducto = leerPrecio(form.precio);
   const marcas = [...new Set(datos.productos.map((p) => p.marca).filter(Boolean))].sort();
@@ -573,6 +579,14 @@ function Formulario({ original, datos, recargar }) {
               </Campo>
             )}
           </>
+        )}
+        {conLimitada && (
+          <Interruptor
+            activo={form.limitada}
+            onCambio={(v) => cambiar('limitada', v)}
+            etiqueta="Edición limitada"
+            descripcion="La ficha y la tarjeta dicen «Edición limitada»."
+          />
         )}
         {conPorProducto && (
           <details className="group rounded-2xl border border-linea bg-crema-card">

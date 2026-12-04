@@ -13,7 +13,7 @@ const img = (carpeta, nombre) => `/img/${carpeta}/${nombre}.webp`;
  * variantes de precios distintos, el producto vale el más bajo y `desde` = true ("Desde $ X").
  * Los campos opcionales (marca, tamaño, alias, destacado, activo: false) solo aparecen si tienen valor.
  */
-function armarProducto({ id, nombre, nombreCorto, marca, tamano, categoria, paso, precio, alias, destacado, activo, agotado, imagen, galeria, variantes, promo, incluye, elecciones, perfumado, llavero }) {
+function armarProducto({ id, nombre, nombreCorto, marca, tamano, categoria, paso, precio, alias, destacado, activo, agotado, imagen, galeria, variantes, promo, incluye, elecciones, perfumado, llavero, edicionLimitada }) {
   // Promo vigente (ver promoDe): con precio promo, ese precio va para todo el producto (también sus variantes)
   const enPromo = promo?.precio != null;
   const propios = variantes.map((v) => v.precio).filter((x) => x != null);
@@ -60,10 +60,11 @@ function armarProducto({ id, nombre, nombreCorto, marca, tamano, categoria, paso
     // único color
     ...(!vs.some((v) => v.color) && COLOR_A_COORDINAR.includes(id) && { colorACoordinar: true }),
     ...(!vs.some((v) => v.color) && COLOR_UNICO[id] && { colorUnico: COLOR_UNICO[id] }),
-    // Etiquetas (las prende Mar en /admin): "Perfumado: cada color tiene su aroma" y "Llavero de regalo"
-    // (llavero.colores: "Rosa y Lila" si viene solo en algunos colores; null = en todos)
+    // Etiquetas (las prende Mar en /admin): "Perfumado: cada color tiene su aroma", "Llavero de regalo"
+    // (llavero.colores: "Rosa y Lila" si viene solo en algunos colores; null = en todos) y "Edición limitada"
     ...(perfumado && { perfumado: true }),
     ...(llavero && { llavero }),
+    ...(edicionLimitada && { edicionLimitada: true }),
     ...(alias?.length && { alias }),
     ...(destacado && { destacado: true }),
     ...(activo === false && { activo: false }),
@@ -76,7 +77,7 @@ const porOrden = (a, b) => (a.orden ?? 0) - (b.orden ?? 0);
 
 /**
  * Promo vigente de una fila (a la hora de `ahoraPromo`), o null. precio: el promo (null = el de siempre);
- * antes: el tachado (si Mar no lo cargó y hay precio promo, el precio de siempre).
+ * antes: el tachado (si Mar no lo cargó y hay precio promo, el precio de siempre); hasta: null = sin último día.
  */
 export function promoDe(f, t = ahoraPromo()) {
   if (!vigente(f.promo_desde, f.promo_hasta, t)) return null;
@@ -120,6 +121,7 @@ export const productoDeFila = (f, filas = [], t = ahoraPromo()) => {
     elecciones,
     perfumado: f.perfumado,
     llavero: f.llavero_regalo ? { colores: f.llavero_colores?.trim() || null } : null,
+    edicionLimitada: f.edicion_limitada,
   });
 };
 

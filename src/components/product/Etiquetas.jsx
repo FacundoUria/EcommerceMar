@@ -6,6 +6,7 @@ export function etiquetasDe(producto) {
   if (producto.perfumado) lista.push({ icono: 'aroma', texto: 'Perfumado: cada color tiene su aroma', corto: 'Perfumado' });
   if (producto.llavero)
     lista.push({ icono: 'regalo', texto: `Llavero de regalo${producto.llavero.colores ? ` en ${producto.llavero.colores}` : ''}`, corto: 'Llavero de regalo' });
+  if (producto.edicionLimitada) lista.push({ icono: 'estrella', texto: 'Edición limitada', corto: 'Edición limitada' });
   return lista;
 }
 

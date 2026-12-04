@@ -215,7 +215,8 @@ function Detalle({ producto }) {
             />
             {producto.promo && (
               <p className="mt-1.5 text-sm font-bold text-dorado">
-                {producto.promo.nombre} · {terminaEn(producto.promo.hasta)}
+                {/* Sin último día (precio de lanzamiento): solo el nombre */}
+                {[producto.promo.nombre, terminaEn(producto.promo.hasta)].filter(Boolean).join(' · ')}
               </p>
             )}
             {producto.sinStock && <p className="mt-1.5 text-sm font-bold tracking-wide text-red-800 uppercase">{textoSinStock(producto)}</p>}

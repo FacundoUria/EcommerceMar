@@ -28,10 +28,13 @@ export default function PromoInicio({ productos, titulo, hasta, sinFondo = false
             {primera} {resto.length > 0 && <em className="texto-dorado">{resto.join(' ')}</em>}
           </RevealText>
         </ConDestellos>
-        <p className="inline-flex items-center gap-2 rounded-full bg-tinta px-4 py-2 text-sm font-bold text-arena">
-          <Icon name="reloj" size={16} strokeWidth={2} />
-          {terminaEn(hasta)}
-        </p>
+        {/* Promos sin último día (precio de lanzamiento): sin "Termina en…" */}
+        {hasta && (
+          <p className="inline-flex items-center gap-2 rounded-full bg-tinta px-4 py-2 text-sm font-bold text-arena">
+            <Icon name="reloj" size={16} strokeWidth={2} />
+            {terminaEn(hasta)}
+          </p>
+        )}
       </Reveal>
       <ul className="contenedor grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
         {productos.map((p, i) => (

@@ -69,9 +69,10 @@ function useServicio(clave, fn) {
  * se monte una página, esa página arranca con los datos y no muestra skeleton.
  */
 export function precargarCatalogo() {
-  return Promise.all([service.getProducts(), service.getCategories(), service.getServiceGroups(), service.getBrands(), service.getReviews()])
-    .then(([products, categories, serviceGroups, brands, reviews]) => {
+  return Promise.all([service.getProducts(), service.getCategories(), service.getServiceGroups(), service.getBrands(), service.getReviews(), service.getRegalo()])
+    .then(([products, categories, serviceGroups, brands, reviews, regalo]) => {
       resueltos.set('reviews', reviews);
+      resueltos.set('regalo', regalo);
       resueltos.set('products', products);
       resueltos.set('categories', categories);
       resueltos.set('serviceGroups', serviceGroups);
@@ -116,6 +117,8 @@ export const useServiceGroups = () => useServicio('serviceGroups', service.getSe
 export const useReviews = () => useServicio('reviews', service.getReviews);
 export const useBrands =() => useServicio('brands', service.getBrands);
 export const useProduct = (id) => useServicio(`product:${id}`, () => service.getProductById(id));
+/** Regalo con la compra vigente (lib/regalo.js) o null: data null también mientras carga. */
+export const useRegalo = () => useServicio('regalo', service.getRegalo);
 
 /**
  * Pasos de /rutina (config/negocio.js) con las categorías que tienen productos en cada paso, en el orden de

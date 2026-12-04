@@ -6,6 +6,7 @@ import { imgFija } from '../lib/imagenes.js';
 import { ListaCategorias, FormCategoria } from './Categorias.jsx';
 import { DatosProvider, DialogoSinGuardar, SucioContext } from './contexto.jsx';
 import { FormProducto, ListaProductos } from './Productos.jsx';
+import { FormRegalo } from './Regalo.jsx';
 import { FormServicio, ListaServicios } from './Servicios.jsx';
 import { Enlace, irA, useRuta } from './ruta.jsx';
 import { SesionProvider, useSesion } from './sesion.jsx';
@@ -298,7 +299,8 @@ function Layout({ seccion, children }) {
   );
 }
 
-// /admin/<sección>[/<id> | /nuevo | /nueva] → pantalla. Cualquier otra ruta → Productos.
+// /admin/<sección>[/<id> | /nuevo | /nueva] → pantalla; /admin/regalo → el regalo con la compra (se llega desde
+// Productos). Cualquier otra ruta → Productos.
 const VISTAS = {
   productos: [ListaProductos, FormProducto, 'nuevo'],
   categorias: [ListaCategorias, FormCategoria, 'nueva'],
@@ -307,10 +309,17 @@ const VISTAS = {
 
 function Panel() {
   const ruta = useRuta();
+  const regalo = /^\/admin\/regalo\/?$/.test(ruta);
   const m = ruta.match(/^\/admin\/(productos|categorias|servicios)(?:\/([^/]+))?\/?$/);
   useEffect(() => {
-    if (!m) irA('/admin/productos', { reemplazar: true, forzar: true });
-  }, [m, ruta]);
+    if (!m && !regalo) irA('/admin/productos', { reemplazar: true, forzar: true });
+  }, [m, regalo, ruta]);
+  if (regalo)
+    return (
+      <Layout seccion="productos">
+        <FormRegalo />
+      </Layout>
+    );
   if (!m) return null;
   const [, seccion, parte] = m;
   const [Lista, Form, nuevo] = VISTAS[seccion];

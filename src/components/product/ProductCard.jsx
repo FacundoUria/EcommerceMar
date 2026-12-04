@@ -142,8 +142,8 @@ function ProductCard({ producto, priority = false, className = '', nivelTitulo =
         {producto.sinStock && <p className="mt-0.5 text-xs font-bold tracking-wide text-red-800 uppercase">Sin stock</p>}
         {/* Sin stock del producto entero (lo marcó Mar): está por llegar */}
         {producto.agotado && <p className="text-xs font-semibold text-texto-suave">Llega pronto</p>}
-        {/* Etiquetas cortas ("Perfumado", "Llavero de regalo"): desde 640 px, donde entran en una línea */}
-        {(producto.perfumado || producto.llavero) && <Etiquetas producto={producto} corta className="mt-2 hidden sm:flex" />}
+        {/* Etiquetas cortas ("Perfumado", "Llavero de regalo", "Edición limitada"): desde 640 px, donde entran en una línea */}
+        {(producto.perfumado || producto.llavero || producto.edicionLimitada) && <Etiquetas producto={producto} corta className="mt-2 hidden sm:flex" />}
       </div>
     </article>
   );

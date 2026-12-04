@@ -18,6 +18,7 @@ import { copiarTexto } from '../../lib/copiar.js';
 import { campanaActiva } from '../../lib/promo.js';
 import { CAMPANA } from '../../config/promo.js';
 import { DEPARTAMENTOS_ENVIO, NOTA_ENVIOS, departamentoEnvio, localidadesDe } from '../../config/envios.js';
+import { useEstadoRegalo } from './Regalo.jsx';
 import {
   LARGO_MAXIMO,
   armarMensaje,
@@ -67,6 +68,9 @@ export default function Checkout({ onClose }) {
   // Con algún producto en promo durante la campaña (Black Friday): solo efectivo o transferencia
   const conPromo = campanaActiva() && lineas.some((l) => l.promo);
   const pagos = conPromo ? CAMPANA.pagos : PAGOS;
+  // Regalo con la compra (config/regalo.js): por el subtotal de los productos, el envío no cuenta
+  const estadoRegalo = useEstadoRegalo();
+  const regalo = estadoRegalo?.gana ? estadoRegalo.regalo : null;
   const { mostrarToast } = useUI();
   const navigate = useNavigate();
   const desktop = useMediaQuery('(min-width: 768px)');
@@ -142,6 +146,7 @@ export default function Checkout({ onClose }) {
       datos: { ...datos, pago: pagos.includes(datos.pago) ? datos.pago : '' },
       numero,
       encabezado: conPromo ? CAMPANA.encabezadoPedido : null,
+      regalo,
     });
     const url = linkPedido(mensaje);
     explotarDestellos(e.nativeEvent?.submitter);
@@ -423,6 +428,19 @@ export default function Checkout({ onClose }) {
                 {/* Con localidad elegida: subtotal + envío arriba y el total ya con el envío */}
                 <div aria-live="polite">
                   <AnimatePresence initial={false}>
+                    {regalo && (
+                      <Desplegable key="regalo" className="pb-1">
+                        <FilaResumen
+                          etiqueta={
+                            <span className="inline-flex items-center gap-1.5">
+                              <Icon name="regalo" size={15} strokeWidth={2} className="text-dorado" /> Regalo: {regalo.nombre}
+                            </span>
+                          }
+                        >
+                          <span className="precio">{formatPrecio(0)}</span>
+                        </FilaResumen>
+                      </Desplegable>
+                    )}
                     {costoEnvio != null && (
                       <Desplegable key="subtotal" className="pb-1">
                         <FilaResumen etiqueta={`Subtotal (${plural(cantidadTotal, 'producto', 'productos')})`}>

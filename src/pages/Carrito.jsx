@@ -7,6 +7,7 @@ import RevealText from '../components/ui/RevealText.jsx';
 import { ConDestellos } from '../components/marca/Destellos.jsx';
 import CartLine from '../components/cart/CartLine.jsx';
 import CartSummary from '../components/cart/CartSummary.jsx';
+import { BarraRegalo, LineaRegalo, useEstadoRegalo } from '../components/cart/Regalo.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import Roll from '../components/ui/Roll.jsx';
@@ -15,6 +16,7 @@ export default function Carrito() {
   usePageTitle('Carrito');
   const { lineas, vaciar } = useCart();
   const [confirmar, setConfirmar] = useState(false);
+  const regalo = useEstadoRegalo(); // regalo con la compra (config/regalo.js): barra y, al llegar, su línea a $ 0
 
   if (!lineas.length) {
     return (
@@ -73,13 +75,17 @@ export default function Carrito() {
       </header>
 
       <div className="mt-8 grid gap-8 md:grid-cols-[1fr_360px]">
-        <ul className="space-y-3">
-          <AnimatePresence initial={false}>
-            {lineas.map((l, i) => (
-              <CartLine key={l.clave} linea={l} delay={cascada(i, 8)} />
-            ))}
-          </AnimatePresence>
-        </ul>
+        <div className="min-w-0 space-y-3">
+          <BarraRegalo estado={regalo} />
+          <ul className="space-y-3">
+            <AnimatePresence initial={false}>
+              {lineas.map((l, i) => (
+                <CartLine key={l.clave} linea={l} delay={cascada(i, 8)} />
+              ))}
+              {regalo?.gana && <LineaRegalo key="regalo" regalo={regalo.regalo} />}
+            </AnimatePresence>
+          </ul>
+        </div>
 
         <aside aria-label="Resumen del pedido">
           <div className="card sticky top-24 rounded-5xl p-6">

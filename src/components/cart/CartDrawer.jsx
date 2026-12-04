@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router';
 import Icon from '../ui/Icon.jsx';
 import CartLine from './CartLine.jsx';
 import CartSummary from './CartSummary.jsx';
+import { BarraRegalo, LineaRegalo, useEstadoRegalo } from './Regalo.jsx';
 import { useCart } from '../../context/CartContext.jsx';
 import { useFocusTrap } from '../../hooks/useFocusTrap.js';
 import { useOcultarBottomNav } from '../../hooks/useOcultarBottomNav.js';
@@ -25,6 +26,7 @@ export default function CartDrawer() {
 
 function Panel({ onClose }) {
   const { lineas } = useCart();
+  const regalo = useEstadoRegalo(); // regalo con la compra (config/regalo.js): barra y, al llegar, su línea a $ 0
   const reducido = useReducedMotion();
   const ref = useRef(null);
   useFocusTrap(ref, onClose, true, { enfocarContenedor: true });
@@ -81,11 +83,13 @@ function Panel({ onClose }) {
           </div>
         ) : (
           <>
+            <BarraRegalo estado={regalo} className="mx-4 mb-3 shrink-0" />
             <ul className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 pb-4">
               <AnimatePresence initial={false}>
                 {lineas.map((l) => (
                   <CartLine key={l.clave} linea={l} compacta />
                 ))}
+                {regalo?.gana && <LineaRegalo key="regalo" regalo={regalo.regalo} compacta />}
               </AnimatePresence>
             </ul>
             <div className="border-t border-linea bg-arena px-6 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">

@@ -1,18 +1,31 @@
 // "Especial de Navidad" (promo de servicios: se reserva por WhatsApp con un código, no va al carrito). Se usa en
 // el inicio (entre el hero y las categorías; mientras dura el Black Friday, debajo de él) y arriba de /servicios.
-// Chunk aparte:
+// En el inicio, debajo de los combos: los productos destacados de Navidad (Calendario de Adviento) y el regalo con
+// la compra (config/regalo.js), si está activo. Chunk aparte:
 // las dos páginas lo piden solo mientras la promo está vigente (el resto del año no se baja).
 // Textos, precios, códigos y fechas: src/config/navidad.js.
 import { useState } from 'react';
+import { Link } from 'react-router';
 import Icon from '../ui/Icon.jsx';
+import FotoProducto from '../product/FotoProducto.jsx';
+import CartelPromo from '../product/CartelPromo.jsx';
+import Etiquetas from '../product/Etiquetas.jsx';
 import Reveal, { cascada } from '../ui/Reveal.jsx';
 import RevealText from '../ui/RevealText.jsx';
 import Precio from '../ui/Precio.jsx';
 import Roll from '../ui/Roll.jsx';
 import Destellos, { ConDestellos, Estrella } from '../marca/Destellos.jsx';
 import { NAVIDAD, textoNavidad } from '../../config/navidad.js';
+import { REGALO } from '../../config/regalo.js';
 import { whatsappCon } from '../../config/negocio.js';
 import { copiarTexto } from '../../lib/copiar.js';
+import { textoRegalo } from '../../lib/regalo.js';
+import { explotarDestellos } from '../../lib/destellos.js';
+import { colorDe } from '../../lib/colores.js';
+import { imgSm } from '../../lib/format.js';
+import { useProducts, useRegalo } from '../../hooks/useCatalog.js';
+import { useCartAcciones } from '../../context/CartContext.jsx';
+import { useUIAcciones } from '../../context/UIContext.jsx';
 
 // Destellos dorados sueltos en el fondo de la sección (toque navideño suave)
 const DESTELLOS_FONDO = [
@@ -62,8 +75,121 @@ export default function EspecialNavidad({ enInicio = false, sinFondo = false }) 
           ))}
         </ul>
         <p className="mt-4 text-sm leading-relaxed text-texto-suave">{NAVIDAD.letraChica}</p>
+        {enInicio && <TiendaNavidad />}
       </div>
     </section>
+  );
+}
+
+/**
+ * Inicio: los productos destacados de Navidad (card grande) y, al lado, el regalo con la compra (card chica).
+ * Desde 1024 px en una fila (2/3 y 1/3); antes, uno debajo del otro. Sin el producto (oculto) ni el regalo
+ * (apagado o fuera de fecha), no se dibuja nada.
+ */
+function TiendaNavidad() {
+  const { data: productos } = useProducts();
+  const { data: regalo } = useRegalo();
+  const destacados = NAVIDAD.destacados.map((d) => ({ ...d, producto: productos?.find((p) => p.id === d.id) })).filter((d) => d.producto);
+  if (!destacados.length && !regalo) return null;
+  return (
+    <div className={`mt-8 grid gap-4 md:mt-10 md:gap-6 ${destacados.length && regalo ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''}`}>
+      {destacados.map((d, i) => (
+        <Reveal key={d.id} delay={cascada(i)} className="min-w-0">
+          <Destacado producto={d.producto} bajada={d.bajada} />
+        </Reveal>
+      ))}
+      {regalo && (
+        <Reveal delay={cascada(destacados.length)} className="min-w-0">
+          <CardRegalo regalo={regalo} />
+        </Reveal>
+      )}
+    </div>
+  );
+}
+
+/** Producto destacado (Calendario de Adviento): foto cuadrada entera, precio con el tachado y "Agregar". */
+function Destacado({ producto, bajada }) {
+  const { agregar } = useCartAcciones();
+  const { mostrarToast } = useUIAcciones();
+  const url = `/producto/${producto.id}`;
+  const color = colorDe(producto.imagen);
+  // Con variantes o cosas para elegir: se elige en su página
+  const elegir = producto.elecciones || producto.variantes.length > 0;
+  const alAgregar = (e) => {
+    explotarDestellos(e.currentTarget, color);
+    agregar(producto, null, 1, { abrir: false });
+    mostrarToast({ tipo: 'carrito', titulo: 'Agregado', texto: producto.nombreCorto, imagen: imgSm(producto.imagen) });
+  };
+  return (
+    <article
+      style={{ '--color-producto': color }}
+      className="card borde-producto group flex h-full flex-col overflow-hidden rounded-3xl transition duration-500 ease-out sm:flex-row md:hover:-translate-y-1.5 md:hover:shadow-flotante"
+    >
+      <Link to={url} tabIndex={-1} aria-hidden="true" className="relative block aspect-square w-full shrink-0 sm:w-[46%] sm:self-center">
+        <FotoProducto
+          src={producto.imagen}
+          srcSm={imgSm(producto.imagen)}
+          sizes="(min-width: 1280px) 370px, (min-width: 640px) 46vw, 100vw"
+          alt=""
+          placeholderTitulo={producto.nombreCorto}
+        />
+        <CartelPromo promo={producto.promo} className="absolute top-3 left-3" />
+      </Link>
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-5 md:p-7">
+        {producto.marca && <p className="text-[11px] font-bold tracking-[0.14em] text-dorado uppercase">{producto.marca}</p>}
+        <h3 className="font-serif text-2xl leading-snug text-tinta md:text-[1.7rem]">
+          <Link to={url} className="hover:text-verde">
+            {producto.nombreCorto}
+          </Link>
+        </h3>
+        <Etiquetas producto={producto} />
+        {bajada && <p className="text-[15px] leading-relaxed text-texto-suave">{bajada}</p>}
+        <Precio as="p" valor={producto.precio} desde={producto.desde} antes={producto.precioAntes} className="mt-auto pt-3 text-3xl text-tinta" />
+        {producto.sinStock && <p className="text-sm font-bold tracking-wide text-red-800 uppercase">Sin stock</p>}
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {producto.sinStock ? null : elegir ? (
+            <Link to={url} className="btn btn-primario py-3 text-[15px]">
+              <Roll>Elegir</Roll>
+            </Link>
+          ) : (
+            <button type="button" onClick={alAgregar} className="btn btn-primario py-3 text-[15px]" aria-label={`Agregar ${producto.nombreCorto} al carrito`}>
+              <Roll>
+                <Icon name="carrito" size={17} /> Agregar
+              </Roll>
+            </button>
+          )}
+          <Link to={url} className={`btn btn-borde py-3 text-[15px] ${producto.sinStock ? 'col-span-2' : ''}`}>
+            <Roll>Ver más</Roll>
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** Regalo con la compra (no se vende): foto, "Regalo con tu compra desde $ X" y la letra chica. */
+function CardRegalo({ regalo }) {
+  return (
+    <article
+      style={{ '--color-producto': colorDe(regalo.imagen) }}
+      className="card borde-producto relative flex h-full items-center gap-4 overflow-hidden rounded-3xl p-4 sm:p-5 lg:flex-col lg:justify-center lg:gap-5 lg:p-6 lg:text-center"
+    >
+      <span className="relative size-24 shrink-0 sm:size-28 lg:size-44">
+        <span className="block size-full overflow-hidden rounded-2xl">
+          <FotoProducto src={regalo.imagen} sizes="(min-width: 1024px) 176px, 112px" alt={`${regalo.nombre}, ${regalo.detalle.toLowerCase()}`} zoom={false} cover />
+        </span>
+        <span aria-hidden="true" className="absolute -right-1.5 -bottom-1.5 flex size-8 items-center justify-center rounded-full bg-dorado text-arena ring-4 ring-crema-card">
+          <Icon name="regalo" size={16} strokeWidth={2} />
+        </span>
+      </span>
+      <div className="min-w-0">
+        <h3 className="font-serif text-xl leading-snug text-tinta md:text-2xl">{textoRegalo(REGALO.inicio, regalo)}</h3>
+        <p className="mt-1 text-sm leading-snug text-texto-suave">
+          {regalo.nombre} · {regalo.detalle.toLowerCase()}
+        </p>
+        <p className="mt-2 text-[11px] leading-snug text-texto-suave">{textoRegalo(REGALO.letraChica, regalo)}</p>
+      </div>
+    </article>
   );
 }
 

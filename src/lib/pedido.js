@@ -3,6 +3,7 @@
 import { formatPrecio, plural } from './format.js';
 import { whatsappCon } from '../config/negocio.js';
 import { departamentoEnvio, localidadEnvio, localidadesDe } from '../config/envios.js';
+import { lineaPedidoRegalo } from './regalo.js';
 
 /** Si el mensaje pasa este largo, además del link se ofrece "Copiar pedido" (WhatsApp puede cortarlo). */
 export const LARGO_MAXIMO = 1800;
@@ -27,8 +28,9 @@ export function envioDe({ entrega, departamento, localidad }) {
 /**
  * Mensaje en texto plano con el formato de WhatsApp (*negrita*). `datos`: { nombre, entrega ('envio' |
  * 'retiro'), direccion, departamento, localidad, pago, nota }. Precios con el mismo formato ARS del sitio.
+ * `regalo`: el regalo con la compra si el pedido llega al mínimo (lib/regalo.js), o null.
  */
-export function armarMensaje({ lineas, datos, numero, encabezado = null }) {
+export function armarMensaje({ lineas, datos, numero, encabezado = null, regalo = null }) {
   const items = lineas.map((l) => {
     // Con la marca adelante: los nombres cortos no la llevan ("Cantu Comeback Curl Revitalizer")
     const conMarca = l.marca && l.marca !== 'Dream Hair' ? `${l.marca} ${l.nombre}` : l.nombre;
@@ -52,6 +54,8 @@ export function armarMensaje({ lineas, datos, numero, encabezado = null }) {
     encabezado ? `*${encabezado} ${numero}*` : `*Pedido ${numero}*`,
     '',
     ...items,
+    // Regalo con la compra (compras desde el mínimo, sin contar el envío): "🎁 Regalo: Óleo Bifásico… (compra +$50.000)"
+    ...(regalo ? [lineaPedidoRegalo(regalo)] : []),
     '',
     // Con costo de envío, el total de los productos pasa a ser el subtotal (el total va abajo, con el envío)
     `*${conCosto ? 'Subtotal' : 'Total'}: ${formatPrecio(total)}* (${lineas.length === 1 ? '1 producto' : `${lineas.length} productos distintos`}, ${plural(unidades, 'unidad', 'unidades')})`,

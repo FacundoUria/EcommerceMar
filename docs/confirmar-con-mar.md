@@ -412,3 +412,30 @@ Confirmar:
     dice «Oculto · Promo fuera de fecha»). Para volver a prenderlo: /admin → Kit Antifrizz → «Promoción» →
     poner el primer y el último día nuevos (y el precio, si cambia) → «Guardar cambios».
 14. **Hubba Gum**: sigue oculto, falta la foto de la chica con los dos frascos (no llegó con ninguna tanda).
+
+## 14. Navidad: Calendario de Adviento y regalo con la compra (04/12)
+
+Flyers originales en `assets/productos/originales/2026-12-04/` (no se suben al repo). Las dos fotos son
+recortes de los flyers, sin los textos ni el precio.
+
+**Calendario de Adviento Dream Hair** (`calendario-de-adviento`, categoría «Promos»): $ 49.000 con «antes
+$ 65.000» tachado y el cartel «Lanzamiento». Descripción de Mar tal cual. También es la card destacada de la
+sección «Súper combo navideño» del inicio.
+1. **El precio de lanzamiento no tiene fecha de fin**: sigue hasta que Mar lo saque (/admin → Calendario de
+   Adviento → «Promoción» → «Quitar la promoción» → «Guardar cambios»). Si prefiere que se termine solo, pone
+   el «Último día» ahí mismo.
+2. **Cartel «Lanzamiento»**: asumido (el flyer no dice cómo llamarlo). Se cambia en «Promoción» → nombre.
+3. **Etiqueta «Edición limitada»**: aparece cuando Facu corre la migración del 04/12 (después Mar la prende o
+   la apaga en cada producto).
+4. Otros nombres para el buscador (no se ven): «regalo de navidad», «caja de sorpresas».
+
+**Regalo: Óleo Bifásico Hidronutritivo, edición especial aroma cereza** (no se vende ni va al carrito): en
+los pedidos desde **$ 50.000** (suma de los productos, sin el envío), del **04/12 al 31/12 23:59** (Mar,
+04/12). Barra de progreso en el carrito, línea del regalo a $ 0, «🎁 Regalo: Óleo Bifásico edición especial
+(compra +$50.000)» en el pedido y card chica en la sección navideña del inicio.
+5. **Cómo lo apaga Mar** (si se queda sin stock): /admin → Productos → la tarjeta «🎁 Regalo con la compra»
+   (arriba de todo) → «Regalo activo» en «Agotado» → «Guardar cambios». Ahí mismo cambia el monto mínimo y los
+   días. El 31/12 a las 23:59 se apaga solo.
+6. **Asumido: arranca hoy (04/12)**. El precio que cuenta es el que se paga (con promos aplicadas).
+7. **Foto**: el recorte del flyer mide 678 px (se ve bien en el carrito y la card; si Mar tiene una foto sola
+   del frasco, mejor).

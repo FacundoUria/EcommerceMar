@@ -19,16 +19,23 @@ const una = (r) => {
 const porOrden = (a, b) => (a.orden ?? 0) - (b.orden ?? 0) || String(a.id).localeCompare(String(b.id));
 const siguienteOrden = (filas) => filas.reduce((m, f) => Math.max(m, f.orden ?? 0), 0) + 1;
 
-/** { categorias, productos (con variantes ordenadas), servicios, fotos (datos de las subidas) }, todo ordenado. */
+// La base todavía no tiene la tabla del regalo (supabase/migraciones/2026-12-04-regalo-y-edicion-limitada.sql)
+const faltaTabla = ({ error }) => error && /PGRST205|42P01|could not find the table|does not exist/i.test(`${error.code} ${error.message}`);
+
+/**
+ * { categorias, productos (con variantes ordenadas), servicios, fotos (datos de las subidas), regalos }, todo
+ * ordenado. `regalos`: null si la base todavía no tiene la tabla (el panel no muestra el regalo).
+ */
 export async function cargarTodo() {
-  const [categorias, productos, servicios, fotos] = await Promise.all([
+  const [categorias, productos, servicios, fotos, regalos] = await Promise.all([
     sb.from('categorias').select('*').order('orden').order('id').then(revisar),
     sb.from('productos').select('*, variantes(*)').order('orden').order('id').then(revisar),
     sb.from('servicios').select('*').order('orden').order('id').then(revisar),
     sb.from('fotos').select('*').then(revisar),
+    sb.from('regalos').select('*').order('id').then((r) => (faltaTabla(r) ? null : revisar(r))),
   ]);
   for (const p of productos) p.variantes.sort(porOrden);
-  return { categorias, productos, servicios, fotos };
+  return { categorias, productos, servicios, fotos, regalos };
 }
 
 /**
@@ -140,6 +147,13 @@ export async function guardarServicio(datos, original, todos) {
 export async function borrarServicio(s) {
   una(await sb.from('servicios').delete().eq('id', s.id).select('id'));
   await borrarFotos([s.foto]).catch(() => {});
+}
+
+// ───────── Regalo con la compra ─────────
+
+/** Cambia el regalo (prendido / agotado, monto mínimo y fechas). Se crea desde el SQL Editor, no desde acá. */
+export async function guardarRegalo(id, { activo, minimo, desde, hasta }) {
+  una(await sb.from('regalos').update({ activo, minimo, desde, hasta }).eq('id', id).select('id'));
 }
 
 // ───────── Orden (subir / bajar) ─────────

@@ -1,11 +1,12 @@
 // "Promoción" del formulario de producto (plegable): precio promo, "antes" tachado, cartel, fechas y, para los
-// kits, qué trae y qué se elige al comprarlo. En la tienda todo se prende y se apaga solo por fecha.
+// kits, qué trae y qué se elige al comprarlo. En la tienda todo se prende y se apaga solo por fecha. Sin último
+// día, sigue hasta que Mar la saca («Quitar la promoción»): el precio de lanzamiento del Calendario de Adviento.
 import { Boton, Campo, ENTRADA, EntradaPrecio, Interruptor } from './ui.jsx';
 import { formatPrecio, leerPrecio, textoPrecio } from './util.js';
 
 const HORA = 3600 * 1000;
 /** "2026-11-24T03:00:00+00:00" → "2026-11-24" (el día en Argentina). */
-const diaArg = (iso) => (iso ? new Date(Date.parse(iso) - 3 * HORA).toISOString().slice(0, 10) : '');
+export const diaArg = (iso) => (iso ? new Date(Date.parse(iso) - 3 * HORA).toISOString().slice(0, 10) : '');
 let claveNueva = 0;
 
 export const aFormPromo = (p) => ({
@@ -47,8 +48,8 @@ export const aDatosPromo = (f) => ({
 /** Errores de la promo ({ promo: '…', 'e-<k>': '…' }). */
 export function validarPromo(f) {
   const e = {};
-  const algo = f.precioPromo.trim() || f.precioAntes.trim() || f.nombre.trim() || f.soloEnPromo;
-  if (algo && (!f.desde || !f.hasta)) e.promo = 'Elegí desde qué día y hasta qué día dura la promoción.';
+  const algo = f.precioPromo.trim() || f.precioAntes.trim() || f.nombre.trim() || f.soloEnPromo || f.hasta;
+  if (algo && !f.desde) e.promo = 'Elegí desde qué día empieza la promoción.';
   else if (f.desde && f.hasta && f.hasta < f.desde) e.promo = 'El último día tiene que ser después del primero.';
   for (const x of f.elecciones) {
     if (!x.titulo.trim()) e[`e-${x.k}`] = 'Escribí qué tiene que elegir (ej: Elegí tu shampoo).';
@@ -60,6 +61,8 @@ export function validarPromo(f) {
 
 /** ¿Tiene algo de promoción cargado? (la sección arranca abierta) */
 export const tienePromo = (f) => Boolean(f.precioPromo || f.precioAntes || f.nombre || f.desde || f.soloEnPromo || f.incluye || f.elecciones.length);
+/** ¿Tiene precio, cartel o fechas? (para «Quitar la promoción») */
+const conPrecioOFechas = (f) => Boolean(f.precioPromo || f.precioAntes || f.nombre || f.desde || f.hasta);
 
 export default function PromoCampos({ promo, onCambio, errores, precioProducto, productos }) {
   const cambiar = (campo, valor) => onCambio({ ...promo, [campo]: valor });
@@ -77,13 +80,13 @@ export default function PromoCampos({ promo, onCambio, errores, precioProducto, 
       <div className="space-y-5 border-t border-linea px-4 pt-4 pb-5">
         <p className="text-base text-texto-suave">
           Entre el primer y el último día, la tienda muestra el precio de promoción con el precio de antes tachado y el
-          cartel. Después vuelve sola al precio de siempre.
+          cartel. Después vuelve sola al precio de siempre. Sin último día, sigue hasta que la quites.
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo etiqueta="Primer día">
             {(id, a) => <input id={id} {...a} type="date" className={ENTRADA} value={promo.desde} onChange={(e) => cambiar('desde', e.target.value)} />}
           </Campo>
-          <Campo etiqueta="Último día" ayuda="Incluido: termina a las 23:59.">
+          <Campo etiqueta="Último día" opcional ayuda="Incluido: termina a las 23:59. Vacío = sigue hasta que la quites.">
             {(id, a) => <input id={id} {...a} type="date" className={ENTRADA} value={promo.hasta} onChange={(e) => cambiar('hasta', e.target.value)} />}
           </Campo>
         </div>
@@ -111,6 +114,18 @@ export default function PromoCampos({ promo, onCambio, errores, precioProducto, 
           etiqueta="Mostrarlo solo durante la promoción"
           descripcion="Para los kits: antes y después de esas fechas no aparece en la tienda."
         />
+        {conPrecioOFechas(promo) && (
+          <Boton
+            variante="secundario"
+            ancho
+            onClick={() => onCambio({ ...promo, precioPromo: '', precioAntes: '', nombre: '', desde: '', hasta: '' })}
+          >
+            Quitar la promoción
+          </Boton>
+        )}
+        {conPrecioOFechas(promo) && (
+          <p className="-mt-3 text-base text-texto-suave">Borra el precio de promoción, el tachado, el cartel y los días. Después tocá «Guardar cambios».</p>
+        )}
 
         <h3 className="pt-2 font-serif text-xl text-tinta">Si es un kit</h3>
         <Campo etiqueta="Qué trae" opcional ayuda="Una cosa por renglón. Ej: Shampoo a elección">

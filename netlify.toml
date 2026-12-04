@@ -5,6 +5,15 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# El subdominio de Netlify lleva al dominio de Mar con la misma ruta y query (301): una sola dirección para
+# Google y para las clientas. Va antes que la regla de la SPA (gana la primera que coincide). Las vistas previas
+# (deploy-preview-N--dreamhaircut.netlify.app) son otro host: siguen andando.
+[[redirects]]
+  from = "https://dreamhaircut.netlify.app/*"
+  to = "https://dreamhair.ar/:splat"
+  status = 301
+  force = true
+
 # SPA: todas las rutas las resuelve React Router
 [[redirects]]
   from = "/*"

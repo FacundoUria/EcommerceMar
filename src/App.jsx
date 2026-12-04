@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router';
 import { AnimatePresence, LazyMotion, MotionConfig, m, useReducedMotion } from 'motion/react';
 import { CartProvider } from './context/CartContext.jsx';
@@ -18,6 +18,7 @@ import MiniMar from './components/marca/MiniMar.jsx';
 import ProgresoScroll from './components/marca/ProgresoScroll.jsx';
 import Rulos from './components/marca/Rulos.jsx';
 import { scrollA } from './lib/smooth.js';
+import { marcarCanonical } from './lib/canonical.js';
 import { imgFija } from './lib/imagenes.js';
 import { precargarDescripciones } from './hooks/useCatalog.js';
 import Home from './pages/Home.jsx'; // página de entrada: sin lazy para no sumar una cascada al LCP
@@ -70,6 +71,7 @@ const rulosDe = (path) => RULOS_POR_RUTA.find(([r]) => path.startsWith(r))?.[1];
 function Paginas() {
   const location = useLocation();
   const reducido = useReducedMotion();
+  useEffect(() => marcarCanonical(location.pathname), [location.pathname]);
   return (
     <AnimatePresence mode="wait" initial={false} onExitComplete={() => scrollA(0, { inmediato: true })}>
       <m.main

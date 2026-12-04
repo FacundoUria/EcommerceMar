@@ -1,13 +1,17 @@
 // Datos reales del negocio (de su Tiendanube / banners / Instagram).
 // Dato que falta = string vacío o null: la UI no lo muestra (nada de "[A CONFIRMAR CON MAR]" visible).
 // Pendientes de Mar: dirección y horarios.
+const DOMINIO = 'dreamhair.ar';
+
 export const NEGOCIO = {
   nombre: 'Dream Hair',
   bajada: 'The Curly Studio',
   ciudad: 'Mendoza',
   frase: 'El cabello es el espejo de tu amor propio',
   whatsapp: 'https://wa.me/5492616951803', // +54 9 2616 95-1803 (estudio)
-  dominio: 'dreamhair.ar',
+  dominio: DOMINIO,
+  // Dirección de la tienda: canonical y og:url de cada página, og:url del index.html y sitemap.xml (vite.config.js)
+  url: `https://${DOMINIO}`,
   direccion: '',
   horarios: '',
   instagram: 'https://www.instagram.com/dreamhair_mza',

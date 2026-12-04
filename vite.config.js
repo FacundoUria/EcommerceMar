@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { NEGOCIO } from './src/config/negocio.js';
 
 // Rutas con chunk propio (code-splitting) → archivo de la página en src/pages
 const RUTAS = {
@@ -72,14 +73,42 @@ function imagenesDelHtml() {
           .replaceAll('%HERO_SRCSET%', srcset(HERO))
           .replaceAll('%LOGO_SRC%', cerca('/img/marca/LOGO', 96))
           .replaceAll('%LOGO_SRCSET%', srcset('/img/marca/LOGO'))
-          .replaceAll('%FAVICON%', cerca('/img/marca/logocito', 192));
+          .replaceAll('%FAVICON%', cerca('/img/marca/logocito', 192))
+          .replaceAll('%SITIO%', NEGOCIO.url); // og:url por defecto
       },
     },
   };
 }
 
+/**
+ * sitemap.xml (en dist/) con el dominio de Mar: las páginas de la tienda y cada producto visible del respaldo del
+ * catálogo (src/data/respaldo-catalogo.json, que `prebuild` baja de Supabase antes de cada build y el rebuild
+ * diario mantiene al día). Solo lo activo; un kit "solo en promo" fuera de sus fechas no va (la tienda lo oculta).
+ * Sin /carrito ni /admin.
+ */
+const PAGINAS_SITEMAP = ['/', '/tienda', '/servicios', '/rutina'];
+function sitemap() {
+  return {
+    name: 'sitemap',
+    apply: 'build',
+    generateBundle() {
+      const { productos } = JSON.parse(readFileSync(new URL('./src/data/respaldo-catalogo.json', import.meta.url), 'utf8'));
+      const ahora = Date.now();
+      const visible = (p) => !p.solo_en_promo || (Date.parse(p.promo_desde) <= ahora && ahora <= Date.parse(p.promo_hasta));
+      const rutas = [...PAGINAS_SITEMAP, ...productos.filter(visible).map((p) => `/producto/${encodeURIComponent(p.id)}`)];
+      const xml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const urls = rutas.map((r) => `  <url><loc>${xml(NEGOCIO.url + r)}</loc></url>`).join('\n');
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), imagenesDelHtml(), precargarRutaInicial()],
+  plugins: [react(), tailwindcss(), imagenesDelHtml(), precargarRutaInicial(), sitemap()],
   build: {
     rolldownOptions: {
       output: {

@@ -1,5 +1,6 @@
 // Regalo con la compra (Navidad 2026: Óleo Bifásico edición especial). Mar lo prende o lo apaga («Agotado») y
-// cambia el monto mínimo y las fechas; la tienda lo muestra en el carrito, el inicio y el pedido. Nombre, foto y
+// cambia el monto mínimo y las fechas; la tienda lo muestra en el inicio, su página (/regalo), el carrito y el
+// pedido. Nombre, foto y
 // textos están en src/config/regalo.js. Se llega desde la lista de productos (tarjeta de arriba).
 import { useState } from 'react';
 import { REGALO } from '../config/regalo.js';
@@ -128,8 +129,8 @@ function Formulario({ fila, recargar }) {
         etiqueta="Regalo activo"
         descripcion={
           form.activo
-            ? 'La tienda lo ofrece en el carrito y en el inicio, y va en el pedido. Si se terminan, apagalo.'
-            : 'Agotado: no aparece en ningún lado (ni en el carrito ni en el pedido).'
+            ? 'La tienda lo ofrece en el inicio, en su página y en el carrito, y va en el pedido. Si se terminan, apagalo.'
+            : 'Agotado: su página dice «Agotado», no se puede pedir y se saca de los carritos (con un aviso).'
         }
         textoSi="Activo"
         textoNo="Agotado"

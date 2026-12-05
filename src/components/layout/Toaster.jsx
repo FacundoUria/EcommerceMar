@@ -32,8 +32,9 @@ export default function Toaster() {
               </span>
             )}
             <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-1 text-sm font-bold text-verde">
-                <Icon name="check" size={15} strokeWidth={2.6} /> {toast.titulo}
+              {/* tipo 'aviso' (algo que se sacó, p. ej. el regalo agotado): sin tilde, en tinta */}
+              <p className={`flex items-center gap-1 text-sm font-bold ${toast.tipo === 'aviso' ? 'text-tinta' : 'text-verde'}`}>
+                {toast.tipo !== 'aviso' && <Icon name="check" size={15} strokeWidth={2.6} />} {toast.titulo}
               </p>
               {toast.texto && <p className="truncate text-xs text-texto-suave">{toast.texto}</p>}
             </div>

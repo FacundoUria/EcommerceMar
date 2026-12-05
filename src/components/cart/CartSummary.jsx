@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Link } from 'react-router';
 import { formatPrecio, plural } from '../../lib/format.js';
 import { useCart } from '../../context/CartContext.jsx';
 import { cargarCheckout } from './CheckoutGlobal.jsx';
@@ -13,6 +14,17 @@ export default function CartSummary({ className = '' }) {
     const t = setTimeout(() => cargarCheckout().catch(() => {}), 400);
     return () => clearTimeout(t);
   }, []);
+
+  // Solo el regalo pedido (sin productos): no hay pedido que finalizar todavía
+  if (!cantidadTotal) {
+    return (
+      <div className={className}>
+        <Link to="/tienda" className="btn btn-primario w-full">
+          <Roll>Ver productos</Roll>
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className={className}>

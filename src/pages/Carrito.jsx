@@ -16,9 +16,12 @@ export default function Carrito() {
   usePageTitle('Carrito');
   const { lineas, vaciar } = useCart();
   const [confirmar, setConfirmar] = useState(false);
-  const regalo = useEstadoRegalo(); // regalo con la compra (config/regalo.js): barra y, al llegar, su línea a $ 0
+  // Regalo con la compra (config/regalo.js): barra con «Lo quiero» o, pedido, su línea a $ 0 (con solo el regalo, el
+  // carrito no está vacío)
+  const regalo = useEstadoRegalo();
+  const conRegalo = !!regalo?.enCarrito;
 
-  if (!lineas.length) {
+  if (!lineas.length && !conRegalo) {
     return (
       <section className="mx-auto flex max-w-md flex-col items-center px-6 py-20 text-center">
         <div className="flex size-24 items-center justify-center rounded-full bg-salvia text-verde">
@@ -82,7 +85,7 @@ export default function Carrito() {
               {lineas.map((l, i) => (
                 <CartLine key={l.clave} linea={l} delay={cascada(i, 8)} />
               ))}
-              {regalo?.gana && <LineaRegalo key="regalo" regalo={regalo.regalo} />}
+              {conRegalo && <LineaRegalo key="regalo" estado={regalo} />}
             </AnimatePresence>
           </ul>
         </div>
@@ -91,11 +94,14 @@ export default function Carrito() {
           <div className="card sticky top-24 rounded-5xl p-6">
             <RevealText className="mb-4 text-2xl">Resumen</RevealText>
             <CartSummary />
-            <Link to="/tienda" className="btn btn-borde mt-3 w-full">
-              <Roll>
-                <Icon name="flechaIzq" size={18} /> Seguir comprando
-              </Roll>
-            </Link>
+            {/* Con solo el regalo, el resumen ya ofrece "Ver productos" */}
+            {lineas.length > 0 && (
+              <Link to="/tienda" className="btn btn-borde mt-3 w-full">
+                <Roll>
+                  <Icon name="flechaIzq" size={18} /> Seguir comprando
+                </Roll>
+              </Link>
+            )}
           </div>
         </aside>
       </div>

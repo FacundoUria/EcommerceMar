@@ -26,7 +26,10 @@ export default function CartDrawer() {
 
 function Panel({ onClose }) {
   const { lineas } = useCart();
-  const regalo = useEstadoRegalo(); // regalo con la compra (config/regalo.js): barra y, al llegar, su línea a $ 0
+  // Regalo con la compra (config/regalo.js): barra con «Lo quiero» o, pedido, su línea a $ 0. Con solo el regalo, el
+  // carrito no está vacío (muestra su línea «Pendiente»)
+  const regalo = useEstadoRegalo();
+  const conRegalo = !!regalo?.enCarrito;
   const reducido = useReducedMotion();
   const ref = useRef(null);
   useFocusTrap(ref, onClose, true, { enfocarContenedor: true });
@@ -69,7 +72,7 @@ function Panel({ onClose }) {
           </button>
         </div>
 
-        {lineas.length === 0 ? (
+        {!lineas.length && !conRegalo ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
             <div className="flex size-20 items-center justify-center rounded-full bg-salvia text-verde">
               <Icon name="carrito" size={34} />
@@ -89,7 +92,7 @@ function Panel({ onClose }) {
                 {lineas.map((l) => (
                   <CartLine key={l.clave} linea={l} compacta />
                 ))}
-                {regalo?.gana && <LineaRegalo key="regalo" regalo={regalo.regalo} compacta />}
+                {conRegalo && <LineaRegalo key="regalo" estado={regalo} compacta />}
               </AnimatePresence>
             </ul>
             <div className="border-t border-linea bg-arena px-6 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">

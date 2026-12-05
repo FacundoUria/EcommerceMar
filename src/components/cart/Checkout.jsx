@@ -19,6 +19,8 @@ import { campanaActiva } from '../../lib/promo.js';
 import { CAMPANA } from '../../config/promo.js';
 import { DEPARTAMENTOS_ENVIO, NOTA_ENVIOS, departamentoEnvio, localidadesDe } from '../../config/envios.js';
 import { useEstadoRegalo } from './Regalo.jsx';
+import { REGALO } from '../../config/regalo.js';
+import { textoRegalo } from '../../lib/regalo.js';
 import {
   LARGO_MAXIMO,
   armarMensaje,
@@ -68,9 +70,13 @@ export default function Checkout({ onClose }) {
   // Con algún producto en promo durante la campaña (Black Friday): solo efectivo o transferencia
   const conPromo = campanaActiva() && lineas.some((l) => l.promo);
   const pagos = conPromo ? CAMPANA.pagos : PAGOS;
-  // Regalo con la compra (config/regalo.js): por el subtotal de los productos, el envío no cuenta
+  // Regalo con la compra (config/regalo.js): por el subtotal de los productos, el envío no cuenta. Va en el pedido
+  // solo si está en el carrito y llegó al mínimo; pedido y sin llegar, antes de mandar se avisa (sin bloquear)
   const estadoRegalo = useEstadoRegalo();
-  const regalo = estadoRegalo?.gana ? estadoRegalo.regalo : null;
+  const pidioRegalo = !!estadoRegalo?.enCarrito;
+  const regalo = pidioRegalo && estadoRegalo.gana ? estadoRegalo.regalo : null;
+  const regaloPendiente = pidioRegalo && !estadoRegalo.gana;
+  const [avisoRegalo, setAvisoRegalo] = useState(false);
   const { mostrarToast } = useUI();
   const navigate = useNavigate();
   const desktop = useMediaQuery('(min-width: 768px)');
@@ -129,17 +135,31 @@ export default function Checkout({ onClose }) {
     });
   };
 
-  const enviar = (e) => {
-    e.preventDefault();
+  // Valida y, con errores, lleva el foco al primero. true = se puede mandar
+  const validar = () => {
     const errs = validarDatos(datos);
     setErrores(errs);
     const primero = OBLIGATORIOS.find((k) => errs[k]);
-    if (primero) {
-      const el = ref.current?.querySelector(`[data-campo="${primero}"]`);
-      el?.focus({ preventScroll: true });
-      (el?.closest('[data-bloque]') ?? el)?.scrollIntoView({ block: 'center', behavior: reducido ? 'auto' : 'smooth' });
+    if (!primero) return true;
+    const el = ref.current?.querySelector(`[data-campo="${primero}"]`);
+    el?.focus({ preventScroll: true });
+    (el?.closest('[data-bloque]') ?? el)?.scrollIntoView({ block: 'center', behavior: reducido ? 'auto' : 'smooth' });
+    return false;
+  };
+
+  const enviar = (e) => {
+    e.preventDefault();
+    if (!validar()) return;
+    // Pidió el regalo y no llega al mínimo: «¿Querés sumar algo más?» (Seguir comprando / Enviar sin el regalo)
+    if (regaloPendiente) {
+      setAvisoRegalo(true);
       return;
     }
+    mandar(e.nativeEvent?.submitter);
+  };
+
+  // Arma el mensaje y abre WhatsApp. El regalo va solo si llegó al mínimo (si no, `regalo` es null)
+  const mandar = (boton) => {
     guardarDatos(datos);
     const mensaje = armarMensaje({
       lineas,
@@ -149,9 +169,14 @@ export default function Checkout({ onClose }) {
       regalo,
     });
     const url = linkPedido(mensaje);
-    explotarDestellos(e.nativeEvent?.submitter);
+    explotarDestellos(boton);
     abrirWhatsApp(url);
     setEnviado({ mensaje, url });
+  };
+
+  const seguirComprando = () => {
+    onClose();
+    navigate('/tienda');
   };
 
   const yaLoEnvie = () => {
@@ -428,16 +453,16 @@ export default function Checkout({ onClose }) {
                 {/* Con localidad elegida: subtotal + envío arriba y el total ya con el envío */}
                 <div aria-live="polite">
                   <AnimatePresence initial={false}>
-                    {regalo && (
+                    {pidioRegalo && (
                       <Desplegable key="regalo" className="pb-1">
                         <FilaResumen
                           etiqueta={
                             <span className="inline-flex items-center gap-1.5">
-                              <Icon name="regalo" size={15} strokeWidth={2} className="text-dorado" /> Regalo: {regalo.nombre}
+                              <Icon name="regalo" size={15} strokeWidth={2} className="shrink-0 text-dorado" /> Regalo: {estadoRegalo.regalo.nombre}
                             </span>
                           }
                         >
-                          <span className="precio">{formatPrecio(0)}</span>
+                          {regalo ? <span className="precio">{formatPrecio(0)}</span> : <span className="text-dorado">Pendiente</span>}
                         </FilaResumen>
                       </Desplegable>
                     )}
@@ -469,17 +494,58 @@ export default function Checkout({ onClose }) {
                   </div>
                 </div>
                 <p className="mt-1.5 text-[11px] text-texto-suave">Precios y stock sujetos a confirmación de Mar</p>
-                <button type="submit" className="btn btn-primario mt-3 w-full">
-                  <Roll>
-                    <Icon name="whatsapp" size={20} /> Enviar pedido por WhatsApp
-                  </Roll>
-                </button>
+                {avisoRegalo && regaloPendiente ? (
+                  <AvisoRegalo
+                    texto={textoRegalo(REGALO.aviso, estadoRegalo.regalo)}
+                    onSeguir={seguirComprando}
+                    onEnviar={(ev) => validar() && mandar(ev.currentTarget)}
+                  />
+                ) : (
+                  <button type="submit" className="btn btn-primario mt-3 w-full">
+                    <Roll>
+                      <Icon name="whatsapp" size={20} /> Enviar pedido por WhatsApp
+                    </Roll>
+                  </button>
+                )}
               </div>
             </m.form>
           )}
         </AnimatePresence>
       </m.div>
     </div>
+  );
+}
+
+/**
+ * Pidió el regalo y el pedido no llega al mínimo: aviso amable en lugar del botón de enviar (no bloquea la compra).
+ * «Enviar sin el regalo» manda el pedido sin el renglón del regalo.
+ */
+function AvisoRegalo({ texto, onSeguir, onEnviar }) {
+  const seguir = useRef(null);
+  // El foco va al aviso (lectores de pantalla y teclado: no queda en un botón que desapareció)
+  useEffect(() => seguir.current?.focus({ preventScroll: true }), []);
+  return (
+    <m.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: EASE }}
+      className="mt-3 rounded-3xl border border-dorado/30 bg-crema-card p-4"
+    >
+      <p role="alert" className="flex items-start gap-2 text-[15px] leading-snug font-semibold text-tinta">
+        <Icon name="regalo" size={20} strokeWidth={1.8} className="mt-px shrink-0 text-dorado" />
+        {texto}
+      </p>
+      <div className="mt-3 grid gap-2">
+        <button ref={seguir} type="button" onClick={onSeguir} className="btn btn-primario w-full">
+          <Roll>Seguir comprando</Roll>
+        </button>
+        <button type="button" onClick={onEnviar} className="btn btn-borde w-full">
+          <Roll>
+            <Icon name="whatsapp" size={18} /> Enviar sin el regalo
+          </Roll>
+        </button>
+      </div>
+    </m.div>
   );
 }
 

@@ -4,6 +4,8 @@ import { precioDe } from '../lib/precios.js';
 import { IDS_RENOMBRADOS, VARIANTES_RENOMBRADAS } from '../config/renombrados.js';
 
 const STORAGE_KEY = 'dreamhair:carrito:v1';
+// Regalo con la compra (config/regalo.js): 'si' (lo pidió o se agregó solo), 'no' (lo sacó) o sin guardar
+const CLAVE_REGALO = 'dreamhair:regalo:v1';
 const MAX_CANTIDAD = 99;
 
 const CartContext = createContext(null);
@@ -26,6 +28,15 @@ function leerStorage() {
     return Array.isArray(data) ? data.filter((l) => l && l.id && l.cantidad > 0) : [];
   } catch {
     return [];
+  }
+}
+
+function leerRegalo() {
+  try {
+    const v = localStorage.getItem(CLAVE_REGALO);
+    return v === 'si' || v === 'no' ? v : null;
+  } catch {
+    return null;
   }
 }
 
@@ -130,6 +141,9 @@ function reducer(lineas, accion) {
 
 export function CartProvider({ children }) {
   const [lineas, dispatch] = useReducer(reducer, undefined, leerStorage);
+  // Regalo con la compra: no es una línea (no tiene precio ni cantidad, va 1 a $ 0). Lo vigila components/cart/Regalo.jsx
+  // (VigiaRegalo): se agrega solo al llegar al mínimo y se saca si Mar lo apaga.
+  const [regalo, setRegalo] = useState(leerRegalo);
   const [abierto, setAbierto] = useState(false);
   // Paso de datos del pedido por WhatsApp (bottom-sheet en mobile, panel lateral en desktop)
   const [checkoutAbierto, setCheckoutAbierto] = useState(false);
@@ -143,6 +157,15 @@ export function CartProvider({ children }) {
       /* modo privado o storage lleno: el carrito sigue andando en memoria */
     }
   }, [lineas]);
+
+  useEffect(() => {
+    try {
+      if (regalo) localStorage.setItem(CLAVE_REGALO, regalo);
+      else localStorage.removeItem(CLAVE_REGALO);
+    } catch {
+      /* sin storage: en memoria */
+    }
+  }, [regalo]);
 
   // Precios y nombres al día con el catálogo: al abrir la app y cada vez que llega una versión nueva de Supabase
   useEffect(() => {
@@ -185,7 +208,14 @@ export function CartProvider({ children }) {
       agregarVarios,
       setCantidad: (clave, cantidad) => dispatch({ type: 'cantidad', clave, cantidad }),
       quitar: (clave) => dispatch({ type: 'quitar', clave }),
-      vaciar: () => dispatch({ type: 'vaciar' }),
+      vaciar: () => {
+        dispatch({ type: 'vaciar' });
+        setRegalo(null);
+      },
+      // Regalo: «Lo quiero 🎁» / sacarlo (no vuelve a entrar solo) / olvidarlo (Mar lo apagó)
+      agregarRegalo: () => setRegalo('si'),
+      quitarRegalo: () => setRegalo('no'),
+      olvidarRegalo: () => setRegalo(null),
     }),
     [agregar, agregarVarios],
   );
@@ -193,8 +223,10 @@ export function CartProvider({ children }) {
   const value = useMemo(() => {
     const cantidadTotal = lineas.reduce((s, l) => s + l.cantidad, 0);
     const total = lineas.reduce((s, l) => s + l.cantidad * l.precio, 0);
-    return { lineas, cantidadTotal, total, abierto, ultimoAgregado, checkoutAbierto, ...acciones };
-  }, [lineas, abierto, checkoutAbierto, ultimoAgregado, acciones]);
+    // El badge cuenta también el regalo (1)
+    const cantidadBadge = cantidadTotal + (regalo === 'si' ? 1 : 0);
+    return { lineas, cantidadTotal, cantidadBadge, total, regalo, abierto, ultimoAgregado, checkoutAbierto, ...acciones };
+  }, [lineas, regalo, abierto, checkoutAbierto, ultimoAgregado, acciones]);
 
   return (
     <CartAccionesContext.Provider value={acciones}>

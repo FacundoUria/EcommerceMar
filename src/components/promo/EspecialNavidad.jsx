@@ -4,7 +4,7 @@
 // la compra (config/regalo.js), si está activo. Chunk aparte:
 // las dos páginas lo piden solo mientras la promo está vigente (el resto del año no se baja).
 // Textos, precios, códigos y fechas: src/config/navidad.js.
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import Icon from '../ui/Icon.jsx';
 import FotoProducto from '../product/FotoProducto.jsx';
@@ -15,6 +15,7 @@ import RevealText from '../ui/RevealText.jsx';
 import Precio from '../ui/Precio.jsx';
 import Roll from '../ui/Roll.jsx';
 import Destellos, { ConDestellos, Estrella } from '../marca/Destellos.jsx';
+import { BotonLoQuiero, Gratis } from '../cart/Regalo.jsx';
 import { NAVIDAD, textoNavidad } from '../../config/navidad.js';
 import { REGALO } from '../../config/regalo.js';
 import { whatsappCon } from '../../config/negocio.js';
@@ -170,33 +171,59 @@ function Destacado({ producto, bajada }) {
   );
 }
 
-/** Regalo con la compra (no se vende): foto, "Regalo con tu compra desde $ X" y la letra chica (la mini Mar de
- * desktop nunca tapa la card). */
+/**
+ * Regalo con la compra (no se vende): "Obsequio navideño", "GRATIS" bien grande, «Lo quiero 🎁» (al carrito a $ 0,
+ * «Pendiente» hasta llegar al mínimo), "Ver más" (/regalo) y la condición en letra chica. La mini Mar de desktop
+ * nunca tapa la card.
+ */
 function CardRegalo({ regalo }) {
+  const foto = useRef(null);
+  const [titulo, ultima] = partirTitulo(REGALO.titulo);
   return (
     <article
       data-evitar-mini-mar
       style={{ '--color-producto': colorDe(regalo.imagen) }}
-      className="card borde-producto relative flex h-full items-center gap-4 overflow-hidden rounded-3xl p-4 sm:p-5 lg:flex-col lg:justify-center lg:gap-5 lg:p-6 lg:text-center"
+      className="card borde-producto relative flex h-full flex-col justify-center overflow-hidden rounded-3xl p-4 sm:p-5 lg:p-6"
     >
-      <span className="relative size-24 shrink-0 sm:size-28 lg:size-44">
-        <span className="block size-full overflow-hidden rounded-2xl">
-          <FotoProducto src={regalo.imagen} sizes="(min-width: 1024px) 176px, 112px" alt={`${regalo.nombre}, ${regalo.detalle.toLowerCase()}`} zoom={false} cover />
-        </span>
-        <span aria-hidden="true" className="absolute -right-1.5 -bottom-1.5 flex size-8 items-center justify-center rounded-full bg-dorado text-arena ring-4 ring-crema-card">
-          <Icon name="regalo" size={16} strokeWidth={2} />
-        </span>
-      </span>
-      <div className="min-w-0">
-        <h3 className="font-serif text-xl leading-snug text-tinta md:text-2xl">{textoRegalo(REGALO.inicio, regalo)}</h3>
-        <p className="mt-1 text-sm leading-snug text-texto-suave">
-          {regalo.nombre} · {regalo.detalle.toLowerCase()}
-        </p>
-        <p className="mt-2 text-[11px] leading-snug text-texto-suave">{textoRegalo(REGALO.letraChica, regalo)}</p>
+      <div className="flex items-center gap-4 lg:flex-col lg:gap-4 lg:text-center">
+        <Link to="/regalo" ref={foto} tabIndex={-1} aria-hidden="true" className="relative size-28 shrink-0 sm:size-32 lg:size-40">
+          <span className="block size-full overflow-hidden rounded-2xl">
+            <FotoProducto src={regalo.imagen} sizes="(min-width: 1024px) 160px, 128px" alt="" zoom={false} cover />
+          </span>
+          <span aria-hidden="true" className="absolute -right-1.5 -bottom-1.5 flex size-8 items-center justify-center rounded-full bg-dorado text-arena ring-4 ring-crema-card">
+            <Icon name="regalo" size={16} strokeWidth={2} />
+          </span>
+        </Link>
+        <div className="min-w-0">
+          <h3 className="font-serif text-2xl leading-tight text-tinta md:text-[1.7rem]">
+            <Link to="/regalo" className="hover:text-verde">
+              {titulo} <em className="texto-dorado">{ultima}</em>
+            </Link>
+          </h3>
+          <p className="mt-1 text-sm leading-snug text-texto-suave">
+            {regalo.nombre} · {regalo.detalle.toLowerCase()}
+          </p>
+          <Gratis className="mt-1 text-[2.75rem] md:text-5xl" />
+        </div>
       </div>
+      {/* «Lo quiero 🎁» más ancho: a 360 px entra en un renglón */}
+      <div className="mt-4 grid grid-cols-[3fr_2fr] gap-2">
+        <BotonLoQuiero foto={foto} claseBoton="px-3 py-3 text-[15px]" />
+        <Link to="/regalo" className="btn btn-borde px-3 py-3 text-[15px]">
+          <Roll>Ver más</Roll>
+        </Link>
+      </div>
+      <p className="mt-3 text-xs leading-snug text-texto-suave lg:text-center">{textoRegalo(REGALO.condicion, regalo)}</p>
     </article>
   );
 }
+
+/** "Obsequio navideño" → ["Obsequio", "navideño"] (la última palabra va en cursiva dorada). */
+const partirTitulo = (t) => {
+  const palabras = t.split(' ');
+  const ultima = palabras.pop();
+  return [palabras.join(' '), ultima];
+};
 
 function Opcion({ opcion }) {
   const [copiado, setCopiado] = useState(null); // null | 'ok' | 'error'

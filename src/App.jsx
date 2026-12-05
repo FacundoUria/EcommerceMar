@@ -10,6 +10,7 @@ import Footer from './components/layout/Footer.jsx';
 import Toaster from './components/layout/Toaster.jsx';
 import CartDrawer from './components/cart/CartDrawer.jsx';
 import CheckoutGlobal from './components/cart/CheckoutGlobal.jsx';
+import { VigiaRegalo } from './components/cart/Regalo.jsx';
 import QuickView from './components/product/QuickView.jsx';
 import { PageSkeleton } from './components/ui/Skeleton.jsx';
 import { useBotonesMagneticos } from './hooks/useBotonesMagneticos.js';
@@ -34,6 +35,7 @@ const Producto = lazy(() => Promise.all([import('./pages/Producto.jsx'), precarg
 const Rutina = lazy(() => import('./pages/Rutina.jsx'));
 const Servicios = lazy(() => import('./pages/Servicios.jsx'));
 const Carrito = lazy(() => import('./pages/Carrito.jsx'));
+const Obsequio = lazy(() => import('./pages/Obsequio.jsx')); // /regalo: el regalo con la compra (config/regalo.js)
 const NoEncontrado = lazy(() => import('./pages/NoEncontrado.jsx'));
 
 const EASE_CORTINA = [0.76, 0, 0.24, 1];
@@ -65,6 +67,7 @@ const RULOS_POR_RUTA = [
   ['/rutina', 'rutinaPagina'],
   ['/servicios', 'servicios'],
   ['/carrito', 'carrito'],
+  ['/regalo', 'producto'],
 ];
 const rulosDe = (path) => RULOS_POR_RUTA.find(([r]) => path.startsWith(r))?.[1];
 
@@ -101,6 +104,7 @@ function Paginas() {
             <Route path="/rutina" element={<Rutina />} />
             <Route path="/servicios" element={<Servicios />} />
             <Route path="/carrito" element={<Carrito />} />
+            <Route path="/regalo" element={<Obsequio />} />
             <Route path="*" element={<NoEncontrado />} />
           </Routes>
         </Suspense>
@@ -124,6 +128,8 @@ export default function App() {
               <BottomNav />
               <CartDrawer />
               <CheckoutGlobal />
+              {/* Regalo con la compra: se agrega solo al llegar al mínimo y se saca si Mar lo apaga */}
+              <VigiaRegalo />
               <QuickView />
               <Toaster />
               <ProgresoScroll />

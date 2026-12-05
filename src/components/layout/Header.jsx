@@ -24,7 +24,7 @@ const OCULTAR_DESDE = 120; // no se oculta en el primer tramo de la página
 const MOSTRAR_AL_AGREGAR_MS = 1800; // al agregar al carrito con el header oculto, se muestra este tiempo
 
 export default function Header() {
-  const { abrir, cantidadTotal } = useCart();
+  const { abrir, cantidadBadge: cantidadTotal } = useCart();
   const reducido = useReducedMotion();
   const { scrollY } = useScroll();
   const [compacto, setCompacto] = useState(false);

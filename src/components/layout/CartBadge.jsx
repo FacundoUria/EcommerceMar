@@ -3,7 +3,7 @@ import { useCart } from '../../context/CartContext.jsx';
 
 /** Badge con "pop" cada vez que cambia la cantidad. */
 export default function CartBadge({ className = '' }) {
-  const { cantidadTotal } = useCart();
+  const { cantidadBadge: cantidadTotal } = useCart(); // con el regalo (1) si está en el carrito
   return (
     <AnimatePresence>
       {cantidadTotal > 0 && (

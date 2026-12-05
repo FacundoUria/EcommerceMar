@@ -20,14 +20,21 @@ export function rangoRegalo(filas) {
 }
 
 /**
- * Con el subtotal de los productos (sin envío): { gana, faltan, progreso (0–1) }, o null si no hay regalo o el
- * carrito está vacío.
+ * Con el subtotal de los productos (sin envío): { gana, faltan, progreso (0–1) }, o null si no hay regalo. Sin
+ * productos (el regalo pedido solo): falta todo el mínimo.
  */
 export function estadoRegalo(regalo, subtotal) {
-  if (!regalo || !(subtotal > 0)) return null;
-  const faltan = Math.max(0, regalo.minimo - subtotal);
-  return { gana: faltan === 0, faltan, progreso: Math.min(1, subtotal / regalo.minimo) };
+  if (!regalo) return null;
+  const suma = Math.max(0, subtotal || 0);
+  const faltan = Math.max(0, regalo.minimo - suma);
+  return { gana: faltan === 0, faltan, progreso: Math.min(1, suma / regalo.minimo) };
 }
+
+/**
+ * ¿El regalo está en el carrito? `elegido`: 'si' (lo pidió con «Lo quiero» o se agregó solo), 'no' (lo sacó) o
+ * null (nunca lo tocó: entra solo al llegar al mínimo).
+ */
+export const regaloEnCarrito = (elegido, gana) => elegido === 'si' || (elegido == null && gana);
 
 /** "$50.000" (como lo escribe Mar en los mensajes). */
 const precioTexto = (n) => `$${new Intl.NumberFormat('es-AR').format(n)}`;

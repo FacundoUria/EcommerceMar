@@ -12,6 +12,7 @@ import { MuestraColor } from '../components/product/Colores.jsx';
 import { GridSkeleton } from '../components/ui/Skeleton.jsx';
 import { useCategories, usePasosRutina, useProducts } from '../hooks/useCatalog.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
+import { useAltoBarraFija } from '../hooks/useAltoBarraFija.js';
 import { useCartAcciones } from '../context/CartContext.jsx';
 import { formatPrecio, imgSm } from '../lib/format.js';
 import { imgFija } from '../lib/imagenes.js';
@@ -28,6 +29,7 @@ export default function Rutina() {
   const pasos = usePasosRutina(); // los 4 pasos con sus categorías (campo `paso` de cada una)
   const { agregarVarios } = useCartAcciones();
   const pagina = useRef(null);
+  const refBarra = useAltoBarraFija();
   const { scrollYProgress } = useScroll({ target: pagina, offset: ['start start', 'end end'] });
 
   // Paso inicial desde ?paso=N (1-4: links del home); la URL acompaña al paso actual
@@ -287,8 +289,8 @@ export default function Rutina() {
         </aside>
       </div>
 
-      {/* Resumen (mobile): barra arriba del bottom nav */}
-      <div className="fixed inset-x-0 bottom-[calc(4.6rem+max(0.75rem,env(safe-area-inset-bottom)))] z-30 px-3 md:hidden">
+      {/* Resumen (mobile): barra arriba del bottom nav (su alto se suma al espacio de abajo del footer) */}
+      <div ref={refBarra} className="fixed inset-x-0 bottom-[calc(4.6rem+max(0.75rem,env(safe-area-inset-bottom)))] z-30 px-3 md:hidden">
         <MensajeLista visible={rutinaLista} total={total} className="mb-2" />
         <div className="glass-arena flex items-center gap-3 rounded-4xl p-2 pl-4 shadow-flotante ring-1 ring-verde/10">
           <div className="flex gap-1.5">

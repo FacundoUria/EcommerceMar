@@ -13,7 +13,7 @@ import FotoProducto from '../components/product/FotoProducto.jsx';
 import { esDesde, precioDe } from '../lib/precios.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { Skeleton } from '../components/ui/Skeleton.jsx';
-import { useCategories, useProducts, usePromosNavidad } from '../hooks/useCatalog.js';
+import { useCategories, useProducts, usePromosNavidad, useRegalo } from '../hooks/useCatalog.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import { HERO_CARDS } from '../config/hero.js';
 import Precio from '../components/ui/Precio.jsx';
@@ -25,9 +25,10 @@ import Rulos from '../components/marca/Rulos.jsx';
 import AdornoTitulo from '../components/marca/AdornoTitulo.jsx';
 import { DEMORA_INTRO } from '../components/marca/IntroMarca.jsx';
 import { campanaActiva } from '../lib/promo.js';
-import { useNavidadActiva } from '../hooks/useCampana.js';
+import { useEdicionNavidad, useNavidadActiva } from '../hooks/useCampana.js';
+import { scrollAElemento } from '../lib/smooth.js';
 import { CAMPANA } from '../config/promo.js';
-import { NAVIDAD, PROMOS_NAVIDAD } from '../config/navidad.js';
+import { EDICION_NAVIDAD, NAVIDAD, PROMOS_NAVIDAD } from '../config/navidad.js';
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -60,26 +61,44 @@ function useResto() {
 // Promos vigentes (Black Friday): sección entre el hero y las categorías, en un chunk que se pide solo si hay
 // alguna. El resto del año no se dibuja ni se baja nada.
 const PromoInicio = lazy(() => import('./PromoInicio.jsx'));
-// Especial de Navidad (config/navidad.js, los vouchers de regalo): mismo lugar, mismo criterio (chunk aparte, solo
-// mientras dura)
-const EspecialNavidad = lazy(() => import('../components/promo/EspecialNavidad.jsx'));
+// Edición Navidad (config/navidad.js: vouchers, Promos navideñas, Calendario y regalo en UNA sección): mismo lugar,
+// mismo criterio (chunk aparte, solo mientras hay algo navideño)
+const EdicionNavidad = lazy(() => import('../components/promo/EspecialNavidad.jsx').then((m) => ({ default: m.EdicionNavidad })));
 
 /**
- * Promos del inicio: primero las del Black Friday (productos) y debajo el Especial de Navidad (vouchers de regalo,
- * servicios). Durante las Promos navideñas (el rango más amplio de las fechas de sus productos en Supabase:
- * usePromosNavidad) las promos de productos van al revés: debajo de los vouchers, con las Box destacadas. Cuando hay
- * promos y Navidad comparten un solo fondo salvia: una franja, no dos seguidas.
+ * Qué va en las promos del inicio. `navidad`: si va la «Edición Navidad» (en sus fechas y con al menos un bloque
+ * vigente, cada uno con las suyas: vouchers, Promos navideñas —el rango de sus productos en Supabase—, Calendario de
+ * Adviento visible, regalo con la compra). La usan Especiales y la mini Mar con gorro del hero.
  */
-function Especiales() {
-  const navidad = useNavidadActiva();
+function useEspeciales() {
+  const edicion = useEdicionNavidad();
+  const vouchers = useNavidadActiva();
   const { data: promosNavidad } = usePromosNavidad();
   const { data: productos } = useProducts();
-  // Los destacados de Navidad (Calendario de Adviento) van en su sección: no se repiten en la de promos
-  const deNavidad = new Set(navidad ? NAVIDAD.destacados.map((d) => d.id) : []);
-  const enPromo = productos?.filter((p) => p.promo && !deNavidad.has(p.id)) ?? [];
-  if (!navidad && !enPromo.length) return null;
-  const juntas = navidad && enPromo.length > 0;
-  const navidenas = navidad && !!promosNavidad?.activa;
+  const { data: regalo } = useRegalo();
+  // Los destacados de Navidad (Calendario de Adviento) van en la Edición Navidad: no se repiten en las promos
+  const destacados = edicion ? EDICION_NAVIDAD.destacados.filter((d) => productos?.some((p) => p.id === d.id)) : [];
+  const enPromo = productos?.filter((p) => p.promo && !destacados.some((d) => d.id === p.id)) ?? [];
+  const navidenas = edicion && !!promosNavidad?.activa && enPromo.length > 0;
+  return {
+    navidad: edicion && (vouchers || navidenas || destacados.length > 0 || !!regalo),
+    vouchers: edicion && vouchers,
+    navidenas,
+    enPromo,
+    promosNavidad,
+  };
+}
+
+/**
+ * Promos del inicio: las de siempre (Black Friday, productos) en su sección y debajo la «Edición Navidad». Las Promos
+ * navideñas van adentro de la Edición Navidad, debajo de los vouchers, con las Box destacadas. Cuando hay promos de
+ * siempre y Edición Navidad comparten un solo fondo salvia: una franja, no dos seguidas.
+ */
+function Especiales() {
+  const { navidad, vouchers, navidenas, enPromo, promosNavidad } = useEspeciales();
+  const otras = !navidenas && enPromo.length > 0;
+  if (!navidad && !otras) return null;
+  const juntas = navidad && otras;
   const campana = campanaActiva();
   // Promos navideñas: el último día del rango. Si no, la que termina primero (las promos sin último día no
   // cuentan; si son todas así, no hay "Termina en…")
@@ -95,19 +114,19 @@ function Especiales() {
         titulo={navidenas ? PROMOS_NAVIDAD.titulo : campana ? CAMPANA.nombre : 'Promos'}
         hasta={hasta}
         sinFondo={juntas}
+        anidada={navidenas}
         {...(navidenas && { destacados: PROMOS_NAVIDAD.destacados, orden: PROMOS_NAVIDAD.orden })}
       />
     </Suspense>
   );
   return (
     <div className={juntas ? 'fondo-salvia' : undefined}>
-      {!navidenas && promos}
+      {otras && promos}
       {navidad && (
         <Suspense fallback={null}>
-          <EspecialNavidad enInicio sinFondo={juntas} />
+          <EdicionNavidad vouchers={vouchers} promos={navidenas ? promos : null} sinFondo={juntas} />
         </Suspense>
       )}
-      {navidenas && promos}
     </div>
   );
 }
@@ -221,7 +240,7 @@ function Hero() {
             if (!c || !pos) return null;
             return <MiniCard key={i} producto={c.producto} variante={c.variante} etiqueta={c.etiqueta} {...pos} y={reducido ? 0 : pos.y} />;
           })}
-          <MarVouchers />
+          <MarNavidad />
         </div>
       </div>
 
@@ -237,17 +256,18 @@ function Hero() {
 }
 
 /**
- * Mientras están los vouchers de regalo (config/navidad.js): la mini Mar con gorro, chiquita y redonda arriba a la
- * derecha de la foto; tocarla baja hasta la sección de los vouchers. Se monta recién después del load (igual entra
- * con demora): su foto no compite con la del hero (LCP).
+ * Mientras está la «Edición Navidad» (useEspeciales): la mini Mar con gorro, chiquita y redonda arriba a la derecha de
+ * la foto, con la píldora «Edición Navidad 🎄»; tocarla baja (suave) al principio de la sección (#navidad, con su
+ * scroll-mt: el header no tapa el título). Se monta recién después del load (igual entra con demora): su foto no
+ * compite con la del hero (LCP).
  */
-function MarVouchers() {
-  const navidad = useNavidadActiva();
+function MarNavidad() {
+  const { navidad } = useEspeciales();
   const reducido = useReducedMotion();
   const cargada = usePaginaCargada();
   if (!navidad || !cargada) return null;
   const { src, srcSet } = fuenteImagen(NAVIDAD.foto, 192);
-  const ir = () => document.getElementById('vouchers')?.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'start' });
+  const ir = () => scrollAElemento(document.getElementById('navidad'), { inmediato: reducido });
   return (
     <m.div
       initial={{ opacity: 0, y: reducido ? 0 : 12 }}
@@ -258,7 +278,7 @@ function MarVouchers() {
       <button
         type="button"
         onClick={ir}
-        aria-label="Ver los vouchers de regalo"
+        aria-label={`${EDICION_NAVIDAD.titulo}: ver vouchers, promos y regalos`}
         className="group flex flex-col items-center gap-1 transition active:scale-95"
       >
         <span className="block size-[4.5rem] overflow-hidden rounded-full border-2 border-dorado/50 bg-crema-card shadow-flotante ring-4 ring-crema-card/80 transition duration-300 group-hover:-translate-y-0.5 md:size-24">
@@ -277,7 +297,7 @@ function MarVouchers() {
           />
         </span>
         <span className="rounded-full bg-bordo px-2.5 py-1 text-[11px] leading-none font-bold tracking-wide whitespace-nowrap text-crema-card shadow-suave">
-          Vouchers 🎁
+          {EDICION_NAVIDAD.boton}
         </span>
       </button>
     </m.div>

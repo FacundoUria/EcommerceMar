@@ -1,11 +1,12 @@
-// "Especial de Navidad": VOUCHERS DE REGALO (servicios; se compran por WhatsApp, no van al carrito ni a envíos) y se
-// canjean en enero. Se usa en el inicio (entre el hero y las categorías; con otras promos en la misma franja) y
-// arriba de /servicios. En el inicio, debajo de los vouchers: los productos destacados de Navidad (Calendario de
-// Adviento) y el regalo con la compra (config/regalo.js), si está activo. Chunk aparte: las dos páginas lo piden
-// solo mientras está vigente (el resto del año no se baja).
+// Lo navideño de la tienda. Inicio: la «Edición Navidad» (`EdicionNavidad`, id="navidad"), UNA sección con todo, en
+// este orden: los VOUCHERS DE REGALO (servicios; se compran por WhatsApp, no van al carrito ni a envíos; se canjean en
+// enero), las Promos navideñas con las Box (PromoInicio, que arma Home.jsx: es otro chunk), los productos destacados
+// (Calendario de Adviento) y el regalo con la compra (config/regalo.js). Cada bloque respeta sus fechas; Home.jsx
+// decide cuáles van y si va la sección. /servicios: los vouchers solos (default). Chunk aparte: las dos páginas lo
+// piden solo mientras hay algo navideño (el resto del año no se baja).
 // Textos, precios, códigos y fechas: src/config/navidad.js.
-import { useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router';
 import Icon from '../ui/Icon.jsx';
 import FotoProducto from '../product/FotoProducto.jsx';
 import CartelPromo from '../product/CartelPromo.jsx';
@@ -17,7 +18,7 @@ import Roll from '../ui/Roll.jsx';
 import Destellos, { ConDestellos, Estrella } from '../marca/Destellos.jsx';
 import { BotonLoQuiero, Gratis } from '../cart/Regalo.jsx';
 import FlyerVouchers from './FlyerVouchers.jsx';
-import { NAVIDAD, textoNavidad } from '../../config/navidad.js';
+import { EDICION_NAVIDAD, NAVIDAD, textoNavidad } from '../../config/navidad.js';
 import { REGALO } from '../../config/regalo.js';
 import { whatsappCon } from '../../config/negocio.js';
 import { copiarTexto } from '../../lib/copiar.js';
@@ -26,6 +27,7 @@ import { explotarDestellos } from '../../lib/destellos.js';
 import { colorDe } from '../../lib/colores.js';
 import { formatPrecio, imgSm } from '../../lib/format.js';
 import { fuenteImagen } from '../../lib/imagenes.js';
+import { scrollAElemento } from '../../lib/smooth.js';
 import { useProducts, useRegalo } from '../../hooks/useCatalog.js';
 import { useCartAcciones } from '../../context/CartContext.jsx';
 import { useUIAcciones } from '../../context/UIContext.jsx';
@@ -40,82 +42,136 @@ const DESTELLOS_FONDO = [
 ];
 
 /**
- * `enInicio`: sección de borde a borde con su fondo (en /servicios va dentro de la página, sin fondo).
- * `sinFondo`: en el inicio junto con otras promos, que comparten el fondo con ella (lo pone Home.jsx).
- * id="vouchers": el botón de la mini Mar del hero lleva hasta acá.
+ * /servicios: los vouchers de regalo, debajo del título de la página, con la mini Mar con gorro al lado del suyo.
+ * id="vouchers": el ancla de siempre.
  */
-export default function EspecialNavidad({ enInicio = false, sinFondo = false }) {
-  const [titulo, ultima] = partirTitulo(NAVIDAD.titulo);
-  const [flyer, setFlyer] = useState(false);
+export default function EspecialNavidad() {
+  useIrAlAncla();
   return (
-    <section
-      id="vouchers"
-      aria-labelledby="navidad-titulo"
-      className={
-        enInicio
-          ? `${sinFondo ? '' : 'fondo-salvia '}relative isolate scroll-mt-20 overflow-hidden pt-8 pb-12 md:scroll-mt-24 md:pt-12 md:pb-16`
-          : 'relative isolate mt-6 scroll-mt-20 md:mt-8'
-      }
-    >
-      {enInicio && <Destellos puntos={DESTELLOS_FONDO} className="-z-10" />}
-      <div className={enInicio ? 'contenedor' : ''}>
-        {/* Mini Mar con gorro al lado del título. Mobile: foto + título en una fila y el resto debajo, a lo ancho;
-            desktop: la foto alta a la izquierda de todo el encabezado */}
-        <Reveal className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 md:gap-x-8 md:gap-y-2">
-          <FotoMar />
-          <div className="md:self-end">
-            <ConDestellos>
-              <RevealText as="h2" id="navidad-titulo" className="text-4xl leading-tight md:text-5xl">
-                {titulo} <em className="texto-dorado">{ultima}</em>
-              </RevealText>
-            </ConDestellos>
-          </div>
-          <div className="col-span-2 md:col-span-1 md:col-start-2 md:self-start">
-            <p className="font-serif text-xl leading-snug text-tinta md:text-2xl">{NAVIDAD.bajada}</p>
-            <p className="mt-3 inline-flex items-start gap-2 rounded-2xl bg-crema-card/80 px-3.5 py-2 text-[15px] leading-snug font-semibold text-bordo ring-1 ring-bordo/15">
-              <Icon name="reloj" size={18} strokeWidth={1.8} className="mt-px shrink-0" />
-              {NAVIDAD.aviso}
-            </p>
-            <div className="mt-3">
-              <button type="button" onClick={() => setFlyer(true)} className="btn btn-borde px-5 py-2.5 text-[15px]">
-                <Roll>
-                  <Icon name="ojo" size={17} /> Ver flyer
-                </Roll>
-              </button>
-            </div>
-          </div>
-        </Reveal>
-
-        <ul className="mt-7 grid gap-4 md:mt-9 md:grid-cols-2 md:gap-6">
-          {NAVIDAD.vouchers.map((v, i) => (
-            <Reveal as="li" key={v.id} delay={cascada(i)} className="min-w-0">
-              <Voucher voucher={v} />
-            </Reveal>
-          ))}
-        </ul>
-        {/* Es una tarjeta de regalo, no un turno. La mini Mar de desktop nunca lo tapa (w-fit: la caja mide lo que
-            el texto, no toda la fila) */}
-        <p data-evitar-mini-mar className="mt-4 flex w-fit items-start gap-2 text-[15px] leading-snug text-texto-suave">
-          <Icon name="regalo" size={18} strokeWidth={1.8} className="mt-px shrink-0 text-dorado" />
-          {NAVIDAD.tarjeta}
-        </p>
-        {enInicio && <TiendaNavidad />}
-      </div>
-      <FlyerVouchers abierto={flyer} onClose={() => setFlyer(false)} />
+    <section id="vouchers" aria-labelledby="vouchers-titulo" className="relative isolate mt-6 scroll-mt-16 md:mt-8 md:scroll-mt-20">
+      <Vouchers conFoto />
     </section>
   );
 }
 
+/**
+ * Inicio: la «Edición Navidad» (id="navidad"; la mini Mar con gorro del hero baja hasta acá). Encabezado general con
+ * la mini Mar y, debajo, cada bloque con lo suyo: `vouchers` (vigentes, con su subtítulo; id="vouchers", el ancla
+ * vieja), `promos` (las Promos navideñas ya armadas por Home.jsx, o null) y el Calendario + el regalo (TiendaNavidad,
+ * que se fija solo si van). `sinFondo`: comparte el fondo con otras promos de arriba (lo pone Home.jsx).
+ * scroll-mt: el header fijo y la guirnalda no tapan el título al llegar.
+ */
+export function EdicionNavidad({ vouchers = false, promos = null, sinFondo = false }) {
+  const [titulo, ultima] = partirTitulo(EDICION_NAVIDAD.titulo);
+  useIrAlAncla();
+  return (
+    <section
+      id="navidad"
+      aria-labelledby="navidad-titulo"
+      className={`${sinFondo ? '' : 'fondo-salvia '}relative isolate scroll-mt-16 overflow-hidden pt-8 pb-12 md:scroll-mt-20 md:pt-12 md:pb-16`}
+    >
+      <Destellos puntos={DESTELLOS_FONDO} className="-z-10" />
+      <Reveal className="contenedor flex items-center gap-4 md:gap-7">
+        <FotoMar className="size-24 md:size-36" sizes="(min-width: 768px) 144px, 96px" />
+        <ConDestellos>
+          <RevealText as="h2" id="navidad-titulo" className="text-[2.6rem] leading-[1.02] text-bordo md:text-6xl">
+            {titulo} <em className="texto-dorado">{ultima}</em>
+          </RevealText>
+        </ConDestellos>
+      </Reveal>
+      {vouchers && (
+        <div id="vouchers" className="contenedor mt-9 scroll-mt-16 md:mt-12 md:scroll-mt-20">
+          <Vouchers nivel={3} />
+        </div>
+      )}
+      {promos}
+      <TiendaNavidad />
+    </section>
+  );
+}
+
+/**
+ * Con #navidad o #vouchers en la URL (un link compartido), va hasta ahí cuando la sección ya está: llega en un chunk
+ * aparte, después de que el navegador buscó el ancla.
+ */
+function useIrAlAncla() {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash !== '#navidad' && hash !== '#vouchers') return undefined;
+    const id = requestAnimationFrame(() => scrollAElemento(document.getElementById(hash.slice(1)), { inmediato: true }));
+    return () => cancelAnimationFrame(id);
+  }, [hash]);
+}
+
+/**
+ * Los vouchers de regalo: subtítulo, la frase del flyer, el aviso de enero, «Ver flyer», una card por voucher y la
+ * aclaración de la tarjeta de regalo. `nivel`: el del subtítulo (2 en /servicios, 3 adentro de la Edición Navidad);
+ * `conFoto`: la mini Mar con gorro al lado (en el inicio va en el encabezado general).
+ */
+function Vouchers({ nivel = 2, conFoto = false }) {
+  const [titulo, ultima] = partirTitulo(NAVIDAD.titulo);
+  const [flyer, setFlyer] = useState(false);
+  return (
+    <>
+      {/* Con la foto: mobile foto + título en una fila y el resto debajo, a lo ancho; desktop la foto alta a la
+          izquierda de todo el encabezado */}
+      <Reveal className={conFoto ? 'grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 md:gap-x-8 md:gap-y-2' : ''}>
+        {conFoto && <FotoMar className="size-24 self-center md:row-span-2 md:size-44" sizes="(min-width: 768px) 176px, 96px" />}
+        <div className={conFoto ? 'md:self-end' : ''}>
+          <ConDestellos>
+            <RevealText
+              as={`h${nivel}`}
+              id="vouchers-titulo"
+              className={nivel === 2 ? 'text-4xl leading-tight md:text-5xl' : 'text-[2rem] leading-tight md:text-[2.6rem]'}
+            >
+              {titulo} <em className="texto-dorado">{ultima}</em>
+            </RevealText>
+          </ConDestellos>
+        </div>
+        <div className={conFoto ? 'col-span-2 md:col-span-1 md:col-start-2 md:self-start' : 'mt-2'}>
+          <p className="font-serif text-xl leading-snug text-tinta md:text-2xl">{NAVIDAD.bajada}</p>
+          <p className="mt-3 inline-flex items-start gap-2 rounded-2xl bg-crema-card/80 px-3.5 py-2 text-[15px] leading-snug font-semibold text-bordo ring-1 ring-bordo/15">
+            <Icon name="reloj" size={18} strokeWidth={1.8} className="mt-px shrink-0" />
+            {NAVIDAD.aviso}
+          </p>
+          <div className="mt-3">
+            <button type="button" onClick={() => setFlyer(true)} className="btn btn-borde px-5 py-2.5 text-[15px]">
+              <Roll>
+                <Icon name="ojo" size={17} /> Ver flyer
+              </Roll>
+            </button>
+          </div>
+        </div>
+      </Reveal>
+
+      <ul className="mt-7 grid gap-4 md:mt-9 md:grid-cols-2 md:gap-6">
+        {NAVIDAD.vouchers.map((v, i) => (
+          <Reveal as="li" key={v.id} delay={cascada(i)} className="min-w-0">
+            <Voucher voucher={v} nivel={nivel + 1} />
+          </Reveal>
+        ))}
+      </ul>
+      {/* Es una tarjeta de regalo, no un turno. La mini Mar de desktop nunca lo tapa (w-fit: la caja mide lo que
+          el texto, no toda la fila) */}
+      <p data-evitar-mini-mar className="mt-4 flex w-fit items-start gap-2 text-[15px] leading-snug text-texto-suave">
+        <Icon name="regalo" size={18} strokeWidth={1.8} className="mt-px shrink-0 text-dorado" />
+        {NAVIDAD.tarjeta}
+      </p>
+      <FlyerVouchers abierto={flyer} onClose={() => setFlyer(false)} />
+    </>
+  );
+}
+
 /** Mini Mar con gorro y un regalo: la ilustración entera (con su fondo beige) en un marco redondeado dorado. */
-function FotoMar() {
+function FotoMar({ className, sizes }) {
   const { src, srcSet } = fuenteImagen(NAVIDAD.foto, 320);
   return (
-    <span className="relative block size-24 shrink-0 self-center md:row-span-2 md:size-44">
+    <span className={`relative block shrink-0 ${className}`}>
       <span className="block size-full overflow-hidden rounded-[1.6rem] border-2 border-dorado/45 bg-crema-card p-1 shadow-suave md:rounded-[2.2rem] md:p-1.5">
         <img
           src={src}
           srcSet={srcSet}
-          sizes="(min-width: 768px) 176px, 96px"
+          sizes={sizes}
           alt=""
           width={446}
           height={446}
@@ -137,10 +193,10 @@ function FotoMar() {
 function TiendaNavidad() {
   const { data: productos } = useProducts();
   const { data: regalo } = useRegalo();
-  const destacados = NAVIDAD.destacados.map((d) => ({ ...d, producto: productos?.find((p) => p.id === d.id) })).filter((d) => d.producto);
+  const destacados = EDICION_NAVIDAD.destacados.map((d) => ({ ...d, producto: productos?.find((p) => p.id === d.id) })).filter((d) => d.producto);
   if (!destacados.length && !regalo) return null;
   return (
-    <div className={`mt-8 grid gap-4 md:mt-10 md:gap-6 ${destacados.length && regalo ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''}`}>
+    <div className={`contenedor mt-9 grid gap-4 md:mt-12 md:gap-6 ${destacados.length && regalo ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''}`}>
       {destacados.map((d, i) => (
         <Reveal key={d.id} delay={cascada(i)} className="min-w-0">
           <Destacado producto={d.producto} bajada={d.bajada} />
@@ -275,7 +331,8 @@ const partirTitulo = (t) => {
  * trae, "Antes" tachado y el precio en una cinta dorada. Abajo el código (VERANO) y «Comprar voucher 🎁» → WhatsApp
  * con el mensaje armado (config/navidad.js). No pasa por el carrito ni por envíos.
  */
-function Voucher({ voucher }) {
+function Voucher({ voucher, nivel = 3 }) {
+  const Titulo = `h${nivel}`;
   const [copiado, setCopiado] = useState(null); // null | 'ok' | 'error'
   const copiar = async () => {
     setCopiado((await copiarTexto(voucher.codigo)) ? 'ok' : 'error');
@@ -292,7 +349,7 @@ function Voucher({ voucher }) {
         <Estrella className="size-4" />
       </span>
 
-      <h3 className="px-6 font-serif text-2xl leading-tight tracking-wide text-bordo uppercase md:text-[1.75rem]">{voucher.nombre}</h3>
+      <Titulo className="px-6 font-serif text-2xl leading-tight tracking-wide text-balance text-bordo uppercase md:text-[1.75rem]">{voucher.nombre}</Titulo>
       {/* "c/ células" no se separa en dos renglones */}
       <p className="mt-2 max-w-xs text-[17px] leading-snug text-balance text-tinta md:max-w-md">{voucher.detalle.replaceAll('c/ ', 'c/\u00a0')}</p>
 

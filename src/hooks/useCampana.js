@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CAMPANA } from '../config/promo.js';
-import { DECORACION_NAVIDAD, NAVIDAD } from '../config/navidad.js';
+import { DECORACION_NAVIDAD, EDICION_NAVIDAD, NAVIDAD } from '../config/navidad.js';
 import { ahoraPromo, proximoCambio, vigente } from '../lib/promo.js';
 
 /** true mientras `rango` ({ desde, hasta }) está vigente. Se prende y se apaga sola, aunque la página quede abierta. */
@@ -23,6 +23,9 @@ export const useCampanaActiva = () => useVigente(CAMPANA);
 
 /** true mientras dura el Especial de Navidad (los vouchers de regalo). */
 export const useNavidadActiva = () => useVigente(NAVIDAD);
+
+/** true mientras puede estar la «Edición Navidad» del inicio (cada bloque además respeta sus fechas). */
+export const useEdicionNavidad = () => useVigente(EDICION_NAVIDAD);
 
 /** true en diciembre: guirnalda bajo el header y logo con gorro (config/navidad.js → DECORACION_NAVIDAD). */
 export const useDecoracionNavidad = () => useVigente(DECORACION_NAVIDAD);

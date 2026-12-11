@@ -4,8 +4,7 @@
 // textos, precios, códigos y fechas (no son productos de /admin). Se prende y se apaga sola por fecha, en el
 // navegador, como el Black Friday (config/promo.js), sin deploy: desde el 1/1 no se ve más. Vista previa: ?promo=navidad-preview (el primer día, al
 // mediodía), ?promo=AAAA-MM-DD (ese día) y ?promo=off (vuelve a hoy). Fechas con la zona de Argentina (-03:00).
-// En el inicio (entre el hero y las categorías) y arriba de /servicios; en el inicio, debajo van el Calendario de
-// Adviento y el regalo con la compra.
+// En el inicio, primer bloque de la «Edición Navidad» (EDICION_NAVIDAD, abajo); arriba de /servicios, solos.
 // En los textos: {nombre}, {detalle} (en minúscula), {precio} ("$69.000") y {codigo} de cada voucher; {desde} = el
 // precio más bajo. Ojo (Mar, 26/11): su "corte + tratamiento" común vale $63.000: NUNCA "corte + tratamiento" a
 // secas (parece más caro), siempre con ozono o infrarrojo.
@@ -48,15 +47,27 @@ export const NAVIDAD = {
   // WhatsApp de cada voucher («Comprar voucher 🎁»)
   mensaje: '¡Hola Mar! Quiero comprar el {nombre} ({detalle}) a {precio}. Código: {codigo}. Es para regalar a: ',
 
-  // Productos de la tienda destacados en la sección del inicio (debajo de los vouchers), por id, con una bajada
-  // corta. Si Mar lo oculta o lo borra, no se ve. Mientras dura la Navidad no se repiten en la sección de promos.
-  // Al lado va el regalo con la compra (config/regalo.js), si está activo.
-  destacados: [{ id: 'calendario-de-adviento', bajada: '¡12 sorpresas para abrir hasta Navidad!' }],
-
   // Barra de anuncio (reemplaza a los mensajes de siempre mientras dura; con otras promos, rotan). En mobile va
   // partida en dos.
   anuncio: '🎁 Vouchers de regalo desde {desde} · ¡regalá para estas fiestas y usalo en todo enero!',
   anuncioMobile: ['🎁 Vouchers de regalo desde {desde}', '🎁 Regalá ahora y usalo en todo enero'],
+};
+
+// «Edición Navidad» del inicio (Mar, 11/12): UNA sección (id="navidad", entre el hero y las categorías) que junta
+// todo lo navideño, en este orden: los vouchers de regalo (NAVIDAD), las Promos navideñas con las Box (PROMOS_NAVIDAD:
+// fechas de Supabase), los productos destacados (Calendario de Adviento) y el regalo con la compra (config/regalo.js:
+// fechas de /admin). Cada bloque respeta sus propias fechas; estas son las de la sección entera: fuera de ellas no se
+// ve ninguno (el Calendario no tiene último día). Sin ningún bloque vigente, la sección no se dibuja. La mini Mar con
+// gorro del hero (`boton`) baja hasta acá.
+export const EDICION_NAVIDAD = {
+  desde: '2026-12-01T00:00:00-03:00',
+  hasta: '2026-12-31T23:59:59-03:00',
+  titulo: 'Edición Navidad', // la última palabra va en cursiva dorada
+  boton: 'Edición Navidad 🎄', // píldora de la mini Mar del hero
+  // Productos de la tienda destacados (después de los vouchers y las promos), por id, con una bajada corta. Si Mar lo
+  // oculta o lo borra, no se ve. Mientras está la sección no se repiten en las promos. Al lado va el regalo con la
+  // compra, si está activo.
+  destacados: [{ id: 'calendario-de-adviento', bajada: '¡12 sorpresas para abrir hasta Navidad!' }],
 };
 
 // Decoración navideña de toda la tienda (guirnalda de luces bajo el header y logo con gorro): solo en diciembre. Se
@@ -69,8 +80,8 @@ export const DECORACION_NAVIDAD = {
 };
 
 // "Promos navideñas" de productos (Mar, 10/12; hoy del lunes 15/12 0:00 al martes 23/12 23:59). Las FECHAS salen de
-// un solo lugar: la «Promoción» de cada producto en Supabase (/admin). La sección del inicio (dentro de la franja de
-// Navidad, debajo de los vouchers) y el mensaje de la barra de anuncio duran el rango más amplio de los productos de
+// un solo lugar: la «Promoción» de cada producto en Supabase (/admin). La sección del inicio (dentro de la «Edición
+// Navidad», debajo de los vouchers) y el mensaje de la barra de anuncio duran el rango más amplio de los productos de
 // esta lista que estén activos (lib/promo.js → rangoDePromos): si Mar cambia una fecha desde /admin, se adaptan
 // solos. Acá solo va qué productos son, en qué orden y los textos. Vista previa: ?promo=2026-12-15 (o cualquier
 // fecha AAAA-MM-DD, al mediodía). Ojo: si Mar reusa uno de estos productos para otra promo, sacarlo de la lista: si

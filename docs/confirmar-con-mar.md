@@ -519,5 +519,11 @@ Confirmar:
    regalarte». ¿Cómo se entrega (la retiran en el estudio, va con el envío de un pedido)? Hoy lo coordina por
    WhatsApp.
 3. **Decoración de diciembre** (sola del 1/12 al 31/12): guirnalda de luces debajo del menú, el logo con el
-   gorro de Papá Noel (sin las bolitas de la derecha) y la mini Mar con gorro y regalo en la sección de los
-   vouchers y, chiquita, sobre la foto del inicio (tocándola baja a los vouchers). ¿Le gusta?
+   gorro de Papá Noel (sin las bolitas de la derecha) y la mini Mar con gorro y regalo en la sección navideña y,
+   chiquita, sobre la foto del inicio. ¿Le gusta?
+4. **«Edición Navidad»** (pedido de Mar, 11/12): la píldora de la mini Mar del inicio dice «Edición Navidad 🎄»
+   y baja a una sola sección con todo lo navideño: vouchers → Promos navideñas y Box (15 al 23/12) →
+   Calendario de Adviento → regalo del Óleo. Cada cosa aparece y desaparece en sus fechas; desde el 1/1 no
+   está la sección. **¿El Calendario de Adviento se sigue vendiendo en enero?** Su precio de lanzamiento no
+   tiene último día: desde el 1/1 queda en la sección «Promos» del inicio. Si no, que le ponga último día en
+   «Promoción» (o lo oculte) desde /admin.

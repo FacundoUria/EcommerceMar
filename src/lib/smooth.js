@@ -6,3 +6,13 @@
 export function scrollA(y, { inmediato = false } = {}) {
   window.scrollTo({ top: y, behavior: inmediato ? 'instant' : 'smooth' });
 }
+
+/**
+ * Ir a un elemento, dejando arriba su scroll-margin-top (en CSS, p. ej. `scroll-mt-16`: el header fijo y la
+ * guirnalda no tapan su título).
+ */
+export function scrollAElemento(el, opciones) {
+  if (!el) return;
+  const margen = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  scrollA(el.getBoundingClientRect().top + window.scrollY - margen, opciones);
+}

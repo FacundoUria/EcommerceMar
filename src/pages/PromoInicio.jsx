@@ -24,21 +24,30 @@ import { valorPorSeparado } from '../lib/kits.js';
 import { terminaEn } from '../lib/promo.js';
 
 /**
- * `sinFondo`: va junto con el Especial de Navidad, que comparte el fondo (lo pone Home.jsx).
+ * `sinFondo`: va junto con la Edición Navidad, que comparte el fondo (lo pone Home.jsx).
+ * `anidada`: es un bloque de la Edición Navidad (Promos navideñas): sin fondo, título h3 más chico (debajo del
+ * «Edición Navidad» de la sección) y menos aire abajo.
  * `destacados`: [{ id, bajada }] van primero, en cards grandes (las Box navideñas); `orden`: ids de las otras en
  * el orden en que van (las que no están, al final).
  */
-export default function PromoInicio({ productos, titulo, hasta, sinFondo = false, destacados = [], orden = [] }) {
+export default function PromoInicio({ productos, titulo, hasta, sinFondo = false, anidada = false, destacados = [], orden = [] }) {
   const [primera, ...resto] = titulo.split(' ');
   const grandes = destacados.map((d) => ({ ...d, producto: productos.find((p) => p.id === d.id) })).filter((d) => d.producto);
   const ids = new Set(grandes.map((d) => d.id));
   const lugar = (id) => (orden.includes(id) ? orden.indexOf(id) : orden.length);
   const otras = productos.filter((p) => !ids.has(p.id)).sort((a, b) => lugar(a.id) - lugar(b.id));
   return (
-    <section aria-labelledby="promo-titulo" className={sinFondo ? 'pt-6 pb-12 md:pt-10 md:pb-16' : 'fondo-salvia pt-6 pb-12 md:pt-10 md:pb-16'}>
+    <section
+      aria-labelledby="promo-titulo"
+      className={anidada ? 'pt-12 md:pt-16' : sinFondo ? 'pt-6 pb-12 md:pt-10 md:pb-16' : 'fondo-salvia pt-6 pb-12 md:pt-10 md:pb-16'}
+    >
       <Reveal className="contenedor mb-6 flex flex-wrap items-end justify-between gap-3">
         <ConDestellos>
-          <RevealText as="h2" id="promo-titulo" className="text-4xl leading-tight md:text-5xl">
+          <RevealText
+            as={anidada ? 'h3' : 'h2'}
+            id="promo-titulo"
+            className={anidada ? 'text-[2rem] leading-tight md:text-[2.6rem]' : 'text-4xl leading-tight md:text-5xl'}
+          >
             {primera} {resto.length > 0 && <em className="texto-dorado">{resto.join(' ')}</em>}
           </RevealText>
         </ConDestellos>
@@ -50,12 +59,12 @@ export default function PromoInicio({ productos, titulo, hasta, sinFondo = false
           </p>
         )}
       </Reveal>
-      {grandes.length > 0 && <Destacados lista={grandes} />}
+      {grandes.length > 0 && <Destacados lista={grandes} nivel={anidada ? 4 : 3} />}
       {otras.length > 0 && (
         <ul className={`contenedor grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5 ${grandes.length ? 'mt-4 md:mt-8' : ''}`}>
           {otras.map((p, i) => (
             <Reveal as="li" key={p.id} delay={cascada(i)} className="min-w-0">
-              <Oferta producto={p} />
+              <Oferta producto={p} nivel={anidada ? 4 : 3} />
             </Reveal>
           ))}
         </ul>
@@ -65,12 +74,12 @@ export default function PromoInicio({ productos, titulo, hasta, sinFondo = false
 }
 
 /** Box destacadas: carrusel en mobile (una card con las vecinas asomando), tres columnas desde 768 px. */
-function Destacados({ lista }) {
+function Destacados({ lista, nivel }) {
   const ancha = useMediaQuery('(min-width: 768px)');
   const { data: productos } = useProducts();
   const cards = lista.map((d, i) => (
     <Reveal key={d.id} delay={cascada(i)} className="h-full min-w-0">
-      <Box producto={d.producto} bajada={d.bajada} valor={valorPorSeparado(d.producto, productos ?? [])} />
+      <Box producto={d.producto} bajada={d.bajada} valor={valorPorSeparado(d.producto, productos ?? [])} nivel={nivel} />
     </Reveal>
   ));
   if (!ancha) {
@@ -98,7 +107,8 @@ function useAgregar(producto) {
  * Box navideña: foto cuadrada, nombre, la bajada con el ícono de regalo, qué trae, «Valor por separado» (solo si se
  * puede sumar con precios reales: lib/kits.js), el precio y "Agregar" / "Ver más".
  */
-function Box({ producto, bajada, valor }) {
+function Box({ producto, bajada, valor, nivel = 3 }) {
+  const Titulo = `h${nivel}`;
   const alAgregar = useAgregar(producto);
   const url = `/producto/${producto.id}`;
   const elegir = producto.elecciones || producto.variantes.length > 0;
@@ -118,11 +128,11 @@ function Box({ producto, bajada, valor }) {
         <CartelPromo promo={producto.promo} className="absolute top-3 left-3" />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-5 lg:p-6">
-        <h3 className="font-serif text-2xl leading-snug text-tinta md:text-[1.7rem]">
+        <Titulo className="font-serif text-2xl leading-snug text-balance text-tinta md:text-[1.7rem]">
           <Link to={url} className="hover:text-verde">
             {producto.nombreCorto}
           </Link>
-        </h3>
+        </Titulo>
         {bajada && (
           <p className="flex items-start gap-1.5 text-sm font-semibold text-dorado">
             <Icon name="regalo" size={16} strokeWidth={1.8} className="mt-px shrink-0" />
@@ -161,7 +171,8 @@ function Box({ producto, bajada, valor }) {
   );
 }
 
-function Oferta({ producto }) {
+function Oferta({ producto, nivel = 3 }) {
+  const Titulo = `h${nivel}`;
   const alAgregar = useAgregar(producto);
   const url = `/producto/${producto.id}`;
   const color = colorDe(producto.imagen);
@@ -181,11 +192,11 @@ function Oferta({ producto }) {
       </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-1 p-4 sm:p-5">
         {producto.marca && <p className="text-[11px] font-bold tracking-[0.14em] text-dorado uppercase">{producto.marca}</p>}
-        <h3 className="font-sans text-[17px] leading-snug font-bold text-tinta">
+        <Titulo className="font-sans text-[17px] leading-snug font-bold text-tinta">
           <Link to={url} className="hover:text-verde">
             {producto.nombreCorto}
           </Link>
-        </h3>
+        </Titulo>
         {producto.incluye && <p className="line-clamp-3 text-sm leading-snug text-texto-suave">{producto.incluye.join(' + ')}</p>}
         <Precio as="p" valor={producto.precio} desde={producto.desde} antes={producto.precioAntes} className="mt-auto pt-2 text-2xl text-tinta" />
         {elegir ? (

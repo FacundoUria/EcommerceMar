@@ -490,6 +490,7 @@ Confirmar:
 11. **Forma de pago**: el checkout no limita los pagos (eso era solo del Black Friday). ¿Las promos navideñas
     tienen alguna condición (efectivo, transferencia)?
 12. **Fechas**: si Mar quiere cambiarlas, alcanza con /admin → cada producto → «Promoción». La sección del
-    inicio y la barra de arriba («hasta el 23/12») toman solas el rango más amplio de esos productos. Si
-    después reusa el Kit de Satén para otra promo, avisar a Facu para sacarlo de las Promos navideñas.
+    inicio y la barra de arriba («hasta el 23/12») toman solas el rango más amplio de esos productos. El Kit de
+    Satén ya se sacó de las Promos navideñas (terminó Navidad): Mar lo puede volver a usar cuando quiera
+    (/admin → Kit de Satén → «Promoción» → fechas y precio nuevos → «Guardar cambios»).
 13. Las box cuentan para el **regalo del Óleo** (compras desde $ 50.000), como cualquier producto.

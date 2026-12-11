@@ -42,8 +42,9 @@ export const NAVIDAD = {
 // Navidad, debajo del Súper combo) y el mensaje de la barra de anuncio duran el rango más amplio de los productos de
 // esta lista que estén activos (lib/promo.js → rangoDePromos): si Mar cambia una fecha desde /admin, se adaptan
 // solos. Acá solo va qué productos son, en qué orden y los textos. Vista previa: ?promo=2026-12-15 (o cualquier
-// fecha AAAA-MM-DD, al mediodía). Ojo: si Mar reusa uno de estos productos para otra promo (el Kit de Satén), sacarlo
-// de la lista: si no, el rango se estira hasta esa otra promo.
+// fecha AAAA-MM-DD, al mediodía). Ojo: si Mar reusa uno de estos productos para otra promo, sacarlo de la lista: si
+// no, el rango se estira hasta esa otra promo. El Kit de Satén (`kit-antifrizz`, que Mar repite seguido) ya no está:
+// terminó Navidad y queda libre para sus próximas promos.
 const EN_CAJA = '¡En caja lista para regalar o regalarte!'; // texto del flyer de Mar
 export const PROMOS_NAVIDAD = {
   titulo: 'Promos navideñas', // la última palabra va en cursiva dorada
@@ -55,7 +56,7 @@ export const PROMOS_NAVIDAD = {
     { id: 'box-bye-frizz', bajada: EN_CAJA },
   ],
   // Las otras promos (las del flyer), en este orden; una promo vigente que no esté en la lista va al final
-  orden: ['cepillo-detangle-bounce', 'kit-antifrizz', 'spray-revitalizante', 'kit-han-skala'],
+  orden: ['cepillo-detangle-bounce', 'spray-revitalizante', 'kit-han-skala'],
   // Barra de anuncio: rota con los mensajes del Súper combo. En mobile, partido en dos. {hasta}: el último día del
   // rango ("23/12"); si alguna promo no tiene último día, se saca " · hasta el {hasta}".
   anuncio: '🎁 Box navideñas en caja lista para regalar · hasta el {hasta}',

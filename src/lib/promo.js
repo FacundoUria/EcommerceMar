@@ -1,8 +1,8 @@
 // Hora de las promos y si una promo está vigente. Todo en el navegador: la promo se prende y se apaga sola.
-// Vista previa: `?promo=preview` en cualquier URL simula estar adentro del Black Friday y
+// Vista previa: `?promo=preview` en cualquier URL simula estar adentro del Black Friday,
 // `?promo=navidad-preview`, adentro del Especial de Navidad (el primer día de cada una al mediodía; el de Navidad,
-// el primer día sin el Black Friday). Queda en
-// la pestaña hasta cerrarla o abrir `?promo=off`. No hay link a esto en ningún lado.
+// el primer día sin el Black Friday) y `?promo=2026-12-15` (una fecha AAAA-MM-DD), ese día al mediodía (hora
+// argentina). Queda en la pestaña hasta cerrarla o abrir `?promo=off`. No hay link a esto en ningún lado.
 import { CAMPANA } from '../config/promo.js';
 import { NAVIDAD } from '../config/navidad.js';
 
@@ -13,7 +13,10 @@ const PREVIEWS = {
   preview: Date.parse(CAMPANA.desde),
   'navidad-preview': Math.max(Date.parse(NAVIDAD.desde), Date.parse(CAMPANA.hasta) + 1000),
 };
-let preview; // undefined = sin leer todavía; null = sin vista previa; si no, la clave de PREVIEWS
+const FECHA = /^\d{4}-\d{2}-\d{2}$/;
+/** Inicio (ms) de lo que simula un valor de ?promo=, o NaN si no es una vista previa. */
+const inicioDe = (p) => (p in PREVIEWS ? PREVIEWS[p] : FECHA.test(p ?? '') ? Date.parse(`${p}T00:00:00-03:00`) : NaN);
+let preview; // undefined = sin leer todavía; null = sin vista previa; si no, el valor de ?promo= guardado
 
 function enPreview() {
   if (preview !== undefined) return preview;
@@ -21,20 +24,20 @@ function enPreview() {
   if (typeof window === 'undefined') return preview;
   const p = new URLSearchParams(window.location.search).get('promo');
   try {
-    if (p in PREVIEWS) sessionStorage.setItem(CLAVE, p);
+    if (Number.isFinite(inicioDe(p))) sessionStorage.setItem(CLAVE, p);
     if (p === 'off') sessionStorage.removeItem(CLAVE);
     const guardada = sessionStorage.getItem(CLAVE);
-    preview = guardada === '1' ? 'preview' : guardada in PREVIEWS ? guardada : null; // '1': como se guardaba antes
+    preview = guardada === '1' ? 'preview' : Number.isFinite(inicioDe(guardada)) ? guardada : null; // '1': como se guardaba antes
   } catch {
-    preview = p in PREVIEWS ? p : null;
+    preview = Number.isFinite(inicioDe(p)) ? p : null;
   }
   return preview;
 }
 
-/** Hora para las promos (ms). En vista previa: el primer día de esa promo al mediodía. */
+/** Hora para las promos (ms). En vista previa: el primer día de esa promo (o la fecha pedida) al mediodía. */
 export const ahoraPromo = () => {
   const p = enPreview();
-  return p ? PREVIEWS[p] + MEDIODIA : Date.now();
+  return p ? inicioDe(p) + MEDIODIA : Date.now();
 };
 
 const ms = (f) => (f ? Date.parse(f) : NaN);

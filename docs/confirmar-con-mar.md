@@ -439,3 +439,56 @@ los pedidos desde **$ 50.000** (suma de los productos, sin el envío), del **04/
 6. **Asumido: arranca hoy (04/12)**. El precio que cuenta es el que se paga (con promos aplicadas).
 7. **Foto**: el recorte del flyer mide 678 px (se ve bien en el carrito y la card; si Mar tiene una foto sola
    del frasco, mejor).
+
+## 15. Promos navideñas: 3 Box + 4 promos (lunes 15/12 0:00 al martes 23/12 23:59)
+
+Flyers y fotos originales en `assets/productos/originales/2026-12-10/` (no se suben al repo). Cargado y
+programado: se prende y se apaga solo. Mientras dura, el inicio muestra «Promos navideñas» debajo del Súper
+combo (las 3 Box grandes y debajo las otras 4) y la barra de arriba suma «🎁 Box navideñas en caja lista para
+regalar · hasta el 23/12». Todo en la categoría «Promos». Después del 23/12 los kits quedan ocultos (no se
+borran, como el Kit Antifrizz) y el cepillo y el Day After vuelven a su precio.
+
+| Promo | Producto en la tienda | Precio |
+|---|---|---|
+| Box Inicial | `box-inicial` (nuevo) | $ 40.000 (valor por separado $ 52.900) |
+| Box Mantenimiento | `box-mantenimiento` (nuevo) | $ 45.000 (valor por separado $ 51.500) |
+| Box Bye Frizz | `box-bye-frizz` (nuevo) | $ 48.000 (valor por separado $ 58.000) |
+| Cepillo Bounce | Cepillo Definidor Detangle (`cepillo-detangle-bounce`) | $ 10.000, antes $ 12.000 |
+| Kit de Satén | el Kit Antifrizz del Black Friday, renombrado (`kit-antifrizz`) | $ 16.000, sin tachado |
+| Day After de Cantú | Comeback Curl Next Day Curl Revitalizer 355 ml (`spray-revitalizante`) | $ 10.000, antes $ 25.000 |
+| Shampoo HAN + Skala + scrunchie de regalo | `kit-han-skala` (nuevo, con dos «Elegí…») | $ 21.000 |
+
+Confirmar:
+
+1. **Cepillo Bounce**: se tomó el **Definidor Detangle** ($ 12.000; en Tiendanube se llamaba «detangle
+   bounce»). El dibujo del flyer se parece más al **Cepillo Definidor viral** ($ 16.000, el de la cola en
+   punta). ¿Cuál es? Si es el viral, se pasa la promo a ese producto.
+2. **Day After de Cantú**: ¿es el mismo de la tienda (355 ml, $ 25.000)? A $ 10.000 queda a menos de la mitad.
+3. **Kit de Satén**: es el Kit Antifrizz con otro nombre (cofia + funda + scrunchie, color a coordinar). Ya no
+   muestra el «antes $ 27.000» del Black Friday (no tiene precio normal). ¿Se llama «Kit de Satén» de ahora en
+   más? Se cambia en /admin → el kit → Nombre.
+4. **Shampoo HAN + Skala**: «Elegí tu shampoo HAN» ofrece las **8 variantes del Shampoo low poo HAN** (Ácido
+   hialurónico, Action Plex, Avena & Miel, Biotina + Ácido Hialurónico, Carbón Activado, Lino, Prevención
+   Caída, Rulos Definidos) y «Elegí tu Skala 2 en 1», las **29 Cremas 2 en 1 Skala 1 kg** ($ 6.900; las
+   Expert de tratamiento, no). Las dos listas salen solas del catálogo (como en El preferido). ¿Entran todas?
+   El scrunchie de regalo: color a coordinar.
+5. **Box Inicial**: Skala Divino Potinho 1 kg + Shampoo HAN Action Plex 500 ml + Cepillo definidor viral
+   **blanco** + Supreme Fixer **en pote** (250 g, el de la foto; el de dosificador vale el doble) + scrunchie.
+6. **Box Mantenimiento**: Kleno Perfect Curly. En la tienda el shampoo es el de **350 cc**; en la foto parece
+   uno de **1000 ml**. ¿Cuál va? (cambia el «valor por separado»).
+7. **Box Bye Frizz**: el «cepillo flexible» se tomó como el **Cepillo Flexible perfumado** (Dompel, $ 12.000,
+   paleta ovalada). ¿Es ese o el **viral flexible** ($ 13.000)? ¿Viene perfumado y con llavero? ¿El color del
+   cepillo se elige o es uno fijo?
+8. **«Valor por separado»**: suma de los precios de hoy de cada cosa (scrunchie = «1 unidad», $ 3.000). Si Mar
+   cambia un precio, se actualiza solo; si cambia el «Qué trae» de una box en /admin, ese renglón deja de ser
+   link y el valor no se muestra hasta que Facu lo vuelva a enlazar. ¿Le parece bien mostrarlo?
+9. **Colores**: el satén (scrunchie, funda, cofia) y el turbante dicen «El color lo coordinás con Mar por
+   WhatsApp» y el pedido lleva «(color a coordinar)».
+10. **Fotos**: las de las box son las del flyer (ilustradas); las dos verticales miden 720 px (en el celu se
+    ven bien, en la compu algo más chicas). Si Mar arma las cajas y les saca foto, se cambian desde /admin. La
+    del kit HAN + Skala es una composición con las fotos reales (Lino y Mais Cachos, como en el flyer).
+11. **Forma de pago**: el checkout no limita los pagos (eso era solo del Black Friday). ¿Las promos navideñas
+    tienen alguna condición (efectivo, transferencia)?
+12. **Fechas**: si Mar quiere estirarlas, se cambian en /admin → cada producto → «Promoción» **y** avisar a
+    Facu (la sección del inicio y la barra de arriba tienen las fechas en el código).
+13. Las box cuentan para el **regalo del Óleo** (compras desde $ 50.000), como cualquier producto.

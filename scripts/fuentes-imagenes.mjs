@@ -24,6 +24,7 @@ export const CARPETAS = {
 
 const O = (carpeta, archivo) => `assets/${carpeta}/originales/${archivo}`;
 const W = (hora) => `WhatsApp Image 2026-11-20 at ${hora}.jpeg`; // fotos que mandó Mar por WhatsApp
+const B = (n) => `2026-12-10/WhatsApp Image 2026-12-10 at 20.47.03${n}.jpeg`; // promos navideñas (zip del 10/12)
 
 /** Originales de mayor resolución (y recorte, en px del original) por imagen "carpeta/nombre". */
 export const FUENTES = {
@@ -73,6 +74,12 @@ export const FUENTES = {
   'productos/tratamientos-fidelite-keratina': { archivo: O('productos', W('10.12.26 (1)')) },
   'productos/tratamientos-fidelite-almendras': { archivo: O('productos', W('10.12.26 (2)')) },
   'productos/tratamientos-fidelite-coco-vainilla': { archivo: O('productos', W('10.12.27')) },
+  // Promos navideñas (10/12): fotos de las box (escena; las verticales, recortadas a 4:5 con la caja al centro)
+  // y la composición del kit Shampoo HAN + Skala (fotos reales sobre blanco + el scrunchie de la Box Mantenimiento)
+  'productos/box-inicial': { archivo: O('productos', B(' (4)')), recorte: { left: 0, top: 280, width: 720, height: 900 }, fondo: 'escena' },
+  'productos/box-mantenimiento': { archivo: O('productos', B(' (3)')), fondo: 'escena' },
+  'productos/box-bye-frizz': { archivo: O('productos', B(' (2)')), recorte: { left: 0, top: 320, width: 720, height: 900 }, fondo: 'escena' },
+  'productos/kit-han-skala': { archivo: O('productos', '2026-12-10/kit-han-skala.png') },
 };
 
 const EXT = /\.(jpe?g|png|webp)$/i;

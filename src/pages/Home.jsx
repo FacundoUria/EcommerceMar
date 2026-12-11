@@ -24,9 +24,9 @@ import Rulos from '../components/marca/Rulos.jsx';
 import AdornoTitulo from '../components/marca/AdornoTitulo.jsx';
 import { DEMORA_INTRO } from '../components/marca/IntroMarca.jsx';
 import { campanaActiva } from '../lib/promo.js';
-import { useNavidadActiva } from '../hooks/useCampana.js';
+import { useNavidadActiva, usePromosNavidadActivas } from '../hooks/useCampana.js';
 import { CAMPANA } from '../config/promo.js';
-import { NAVIDAD } from '../config/navidad.js';
+import { NAVIDAD, PROMOS_NAVIDAD } from '../config/navidad.js';
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -63,32 +63,43 @@ const PromoInicio = lazy(() => import('./PromoInicio.jsx'));
 const EspecialNavidad = lazy(() => import('../components/promo/EspecialNavidad.jsx'));
 
 /**
- * Promos del inicio: primero las del Black Friday (productos) y debajo el Especial de Navidad (servicios).
- * Cuando están las dos (hasta el 27/11) comparten un solo fondo salvia: una franja, no dos seguidas.
+ * Promos del inicio: primero las del Black Friday (productos) y debajo el Especial de Navidad (servicios). Durante
+ * las Promos navideñas (15/12 al 23/12) las promos de productos van al revés: debajo del Súper combo, con las Box
+ * destacadas. Cuando hay promos y Navidad comparten un solo fondo salvia: una franja, no dos seguidas.
  */
 function Especiales() {
   const navidad = useNavidadActiva();
+  const promosNavidad = usePromosNavidadActivas();
   const { data: productos } = useProducts();
   // Los destacados de Navidad (Calendario de Adviento) van en su sección: no se repiten en la de promos
   const deNavidad = new Set(navidad ? NAVIDAD.destacados.map((d) => d.id) : []);
   const enPromo = productos?.filter((p) => p.promo && !deNavidad.has(p.id)) ?? [];
   if (!navidad && !enPromo.length) return null;
   const juntas = navidad && enPromo.length > 0;
+  const navidenas = navidad && promosNavidad;
   const campana = campanaActiva();
   // La que termina primero (las promos sin último día no cuentan; si son todas así, no hay "Termina en…")
   const hasta = campana ? CAMPANA.hasta : (enPromo.map((p) => p.promo.hasta).filter(Boolean).sort()[0] ?? null);
+  const promos = enPromo.length > 0 && (
+    <Suspense fallback={null}>
+      <PromoInicio
+        productos={enPromo}
+        titulo={navidenas ? PROMOS_NAVIDAD.titulo : campana ? CAMPANA.nombre : 'Promos'}
+        hasta={hasta}
+        sinFondo={juntas}
+        {...(navidenas && { destacados: PROMOS_NAVIDAD.destacados, orden: PROMOS_NAVIDAD.orden })}
+      />
+    </Suspense>
+  );
   return (
     <div className={juntas ? 'fondo-salvia' : undefined}>
-      {enPromo.length > 0 && (
-        <Suspense fallback={null}>
-          <PromoInicio productos={enPromo} titulo={campana ? CAMPANA.nombre : 'Promos'} hasta={hasta} sinFondo={juntas} />
-        </Suspense>
-      )}
+      {!navidenas && promos}
       {navidad && (
         <Suspense fallback={null}>
           <EspecialNavidad enInicio sinFondo={juntas} />
         </Suspense>
       )}
+      {navidenas && promos}
     </div>
   );
 }

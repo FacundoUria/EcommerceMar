@@ -4,21 +4,22 @@ import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import Icon from '../ui/Icon.jsx';
 import { ANUNCIO } from '../../config/negocio.js';
 import { CAMPANA } from '../../config/promo.js';
-import { NAVIDAD, textoNavidad } from '../../config/navidad.js';
-import { useCampanaActiva, useNavidadActiva } from '../../hooks/useCampana.js';
+import { NAVIDAD, PROMOS_NAVIDAD, textoNavidad } from '../../config/navidad.js';
+import { useCampanaActiva, useNavidadActiva, usePromosNavidadActivas } from '../../hooks/useCampana.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 
 const CADA_MS = 4000;
 const EASE = [0.22, 1, 0.36, 1];
 
 /**
- * Mensajes de las promos en curso ({ anuncios, anunciosMobile }) o null: Black Friday y/o Especial de Navidad
- * (hasta el 27/11 conviven: rotan los dos, primero el Black Friday).
+ * Mensajes de las promos en curso ({ anuncios, anunciosMobile }) o null: Black Friday, Especial de Navidad y Promos
+ * navideñas (las Box, 15/12 al 23/12). Las que conviven rotan, en ese orden.
  */
-function especialesDe(campana, navidad) {
+function especialesDe(campana, navidad, promosNavidad) {
   const lista = [
     campana && { anuncio: CAMPANA.anuncio, anuncioMobile: CAMPANA.anuncioMobile },
     navidad && { anuncio: textoNavidad(NAVIDAD.anuncio), anuncioMobile: NAVIDAD.anuncioMobile.map((x) => textoNavidad(x)) },
+    promosNavidad && { anuncio: PROMOS_NAVIDAD.anuncio, anuncioMobile: PROMOS_NAVIDAD.anuncioMobile },
   ].filter(Boolean);
   if (!lista.length) return null;
   return { anuncios: lista.map((e) => e.anuncio), anunciosMobile: lista.flatMap((e) => e.anuncioMobile) };
@@ -43,8 +44,9 @@ export default function BarraAnuncio() {
   // mobile, cada uno partido en dos
   const campana = useCampanaActiva();
   const navidad = useNavidadActiva();
+  const promosNavidad = usePromosNavidadActivas();
   const ancha = useMediaQuery('(min-width: 640px)');
-  const especial = useMemo(() => especialesDe(campana, navidad), [campana, navidad]);
+  const especial = useMemo(() => especialesDe(campana, navidad, promosNavidad), [campana, navidad, promosNavidad]);
   const mensajes = useMemo(
     () => (especial ? (ancha ? especial.anuncios : especial.anunciosMobile).map((texto) => ({ texto })) : ANUNCIO),
     [especial, ancha],

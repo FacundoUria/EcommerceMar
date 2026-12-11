@@ -37,6 +37,30 @@ export const NAVIDAD = {
   mensaje: '¡Hola Mar! 🎄 Quiero reservar turno con el código {codigo} ({nombre} · Súper combo navideño {precio}). ¿Qué días tenés?',
 };
 
+// "Promos navideñas" de productos (Mar, 10/12): del lunes 15/12 0:00 al martes 23/12 23:59, solas por fecha, como
+// el Black Friday. Los precios, los kits (las 3 "Box", el de Shampoo HAN + Skala) y las fechas de CADA producto están
+// en Supabase (/admin → el producto → «Promoción»); acá va lo de toda la tienda: la sección del inicio (dentro de la
+// franja de Navidad, debajo del Súper combo) y el mensaje de la barra de anuncio. Si Mar cambia las fechas, cambiarlas
+// acá Y en cada producto. Vista previa: ?promo=2026-12-15 (o cualquier fecha AAAA-MM-DD, al mediodía).
+const EN_CAJA = '¡En caja lista para regalar o regalarte!'; // texto del flyer de Mar
+export const PROMOS_NAVIDAD = {
+  desde: '2026-12-15T00:00:00-03:00',
+  hasta: '2026-12-23T23:59:59-03:00',
+  titulo: 'Promos navideñas', // la última palabra va en cursiva dorada
+  // Box destacadas: cards grandes arriba de las otras promos, en este orden, con una bajada corta. Si Mar oculta
+  // una, no se ve.
+  destacados: [
+    { id: 'box-inicial', bajada: EN_CAJA },
+    { id: 'box-mantenimiento', bajada: EN_CAJA },
+    { id: 'box-bye-frizz', bajada: EN_CAJA },
+  ],
+  // Orden de las otras promos (las del flyer); una promo que no esté en la lista va al final
+  orden: ['cepillo-detangle-bounce', 'kit-antifrizz', 'spray-revitalizante', 'kit-han-skala'],
+  // Barra de anuncio: rota con los mensajes del Súper combo. En mobile, partido en dos.
+  anuncio: '🎁 Box navideñas en caja lista para regalar · hasta el 23/12',
+  anuncioMobile: ['🎁 Box navideñas en caja lista para regalar', '🎁 Box navideñas · hasta el 23/12'],
+};
+
 /** "$70.000" (así lo escribe Mar en los textos; en la página los precios van con formatPrecio). */
 const precioTexto = (n) => `$${new Intl.NumberFormat('es-AR').format(n)}`;
 

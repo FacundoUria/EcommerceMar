@@ -15,7 +15,8 @@ import NoEncontrado from './NoEncontrado.jsx';
 import { useCategories, useDescripciones, usePasosRutina, useProduct, useProducts } from '../hooks/useCatalog.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import { useCartAcciones } from '../context/CartContext.jsx';
-import { imgSm } from '../lib/format.js';
+import { formatPrecio, imgSm } from '../lib/format.js';
+import { contenidoDe, urlRenglon, valorPorSeparado } from '../lib/kits.js';
 import Precio from '../components/ui/Precio.jsx';
 import { explotarDestellos } from '../lib/destellos.js';
 import { colorDe } from '../lib/colores.js';
@@ -222,20 +223,8 @@ function Detalle({ producto }) {
             {producto.sinStock && <p className="mt-1.5 text-sm font-bold tracking-wide text-red-800 uppercase">{textoSinStock(producto)}</p>}
           </div>
 
-          {/* Kit: qué trae */}
-          {producto.incluye && (
-            <div>
-              <p className="text-sm font-bold text-tinta">Incluye</p>
-              <ul className="mt-2 space-y-1.5">
-                {producto.incluye.map((x) => (
-                  <li key={x} className="flex items-start gap-2 text-[15px] text-tinta">
-                    <Icon name="check" size={18} strokeWidth={2.4} className="mt-0.5 shrink-0 text-verde" />
-                    {x}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          {/* Kit: qué trae (con link a cada producto de la tienda y el «Valor por separado», config/kits.js) */}
+          {producto.incluye && <IncluyeKit kit={producto} />}
 
           {/* Sin selector de color (config/color.js) */}
           {producto.colorACoordinar && (
@@ -406,6 +395,40 @@ function Detalle({ producto }) {
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * "Incluye" de un kit: un renglón por cosa; los que son productos de la tienda (config/kits.js), con link a su
+ * ficha (y la variante elegida). «Valor por separado $ X» solo si todos los renglones son productos con precio.
+ */
+function IncluyeKit({ kit }) {
+  const { data: productos } = useProducts();
+  const contenido = contenidoDe(kit, productos ?? []);
+  const valor = productos ? valorPorSeparado(kit, productos) : null;
+  return (
+    <div>
+      <p className="text-sm font-bold text-tinta">Incluye</p>
+      <ul className="mt-2 space-y-1.5">
+        {contenido.map((x) => (
+          <li key={x.texto} className="flex items-start gap-2 text-[15px] text-tinta">
+            <Icon name="check" size={18} strokeWidth={2.4} className="mt-0.5 shrink-0 text-verde" />
+            {x.producto ? (
+              <Link to={urlRenglon(x)} className="underline decoration-verde/30 underline-offset-4 transition hover:text-verde hover:decoration-verde">
+                {x.texto}
+              </Link>
+            ) : (
+              x.texto
+            )}
+          </li>
+        ))}
+      </ul>
+      {valor && (
+        <p className="mt-3 text-[15px] text-texto-suave">
+          Valor por separado <span className="precio text-tinta">{formatPrecio(valor)}</span>
+        </p>
+      )}
     </div>
   );
 }

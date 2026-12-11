@@ -13,7 +13,7 @@ import FotoProducto from '../components/product/FotoProducto.jsx';
 import { esDesde, precioDe } from '../lib/precios.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { Skeleton } from '../components/ui/Skeleton.jsx';
-import { useCategories, useProducts } from '../hooks/useCatalog.js';
+import { useCategories, useProducts, usePromosNavidad } from '../hooks/useCatalog.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import { HERO_CARDS } from '../config/hero.js';
 import Precio from '../components/ui/Precio.jsx';
@@ -24,7 +24,7 @@ import Rulos from '../components/marca/Rulos.jsx';
 import AdornoTitulo from '../components/marca/AdornoTitulo.jsx';
 import { DEMORA_INTRO } from '../components/marca/IntroMarca.jsx';
 import { campanaActiva } from '../lib/promo.js';
-import { useNavidadActiva, usePromosNavidadActivas } from '../hooks/useCampana.js';
+import { useNavidadActiva } from '../hooks/useCampana.js';
 import { CAMPANA } from '../config/promo.js';
 import { NAVIDAD, PROMOS_NAVIDAD } from '../config/navidad.js';
 
@@ -64,22 +64,28 @@ const EspecialNavidad = lazy(() => import('../components/promo/EspecialNavidad.j
 
 /**
  * Promos del inicio: primero las del Black Friday (productos) y debajo el Especial de Navidad (servicios). Durante
- * las Promos navideñas (15/12 al 23/12) las promos de productos van al revés: debajo del Súper combo, con las Box
- * destacadas. Cuando hay promos y Navidad comparten un solo fondo salvia: una franja, no dos seguidas.
+ * las Promos navideñas (el rango más amplio de las fechas de sus productos en Supabase: usePromosNavidad) las
+ * promos de productos van al revés: debajo del Súper combo, con las Box destacadas. Cuando hay promos y Navidad
+ * comparten un solo fondo salvia: una franja, no dos seguidas.
  */
 function Especiales() {
   const navidad = useNavidadActiva();
-  const promosNavidad = usePromosNavidadActivas();
+  const { data: promosNavidad } = usePromosNavidad();
   const { data: productos } = useProducts();
   // Los destacados de Navidad (Calendario de Adviento) van en su sección: no se repiten en la de promos
   const deNavidad = new Set(navidad ? NAVIDAD.destacados.map((d) => d.id) : []);
   const enPromo = productos?.filter((p) => p.promo && !deNavidad.has(p.id)) ?? [];
   if (!navidad && !enPromo.length) return null;
   const juntas = navidad && enPromo.length > 0;
-  const navidenas = navidad && promosNavidad;
+  const navidenas = navidad && !!promosNavidad?.activa;
   const campana = campanaActiva();
-  // La que termina primero (las promos sin último día no cuentan; si son todas así, no hay "Termina en…")
-  const hasta = campana ? CAMPANA.hasta : (enPromo.map((p) => p.promo.hasta).filter(Boolean).sort()[0] ?? null);
+  // Promos navideñas: el último día del rango. Si no, la que termina primero (las promos sin último día no
+  // cuentan; si son todas así, no hay "Termina en…")
+  const hasta = navidenas
+    ? promosNavidad.hasta
+    : campana
+      ? CAMPANA.hasta
+      : (enPromo.map((p) => p.promo.hasta).filter(Boolean).sort()[0] ?? null);
   const promos = enPromo.length > 0 && (
     <Suspense fallback={null}>
       <PromoInicio

@@ -14,8 +14,9 @@ import respaldo from '../data/respaldo-catalogo.json';
 import { categoriaDeFila, productoDeFila, servicioDeFila } from '../lib/catalogo.js';
 import { consultarCatalogo, consultarDescripciones, consultarLqip } from '../lib/consultas.js';
 import { registrarFotos } from '../lib/imagenes.js';
-import { ahoraPromo, proximoCambio } from '../lib/promo.js';
+import { ahoraPromo, proximoCambio, rangoDePromos } from '../lib/promo.js';
 import { rangoRegalo, regaloDe } from '../lib/regalo.js';
+import { idsPromosNavidad } from '../config/navidad.js';
 
 const ESPERA_MAX = 3000; // primera visita: cuánto se espera a Supabase antes de usar el respaldo local
 const REVALIDAR_CADA = 5 * 60 * 1000; // al volver a la pestaña
@@ -177,7 +178,15 @@ function armarCatalogo(f) {
     .map(categoriaDeFila)
     .filter((c) => primero.has(c.id))
     .map((c) => (c.imagen ? c : { ...c, imagen: primero.get(c.id).imagen }));
-  return { products, categories, services: f.servicios.map(servicioDeFila), regalo: regaloDe(regalos, t) };
+  return {
+    products,
+    categories,
+    services: f.servicios.map(servicioDeFila),
+    regalo: regaloDe(regalos, t),
+    // Promos navideñas: el rango más amplio de las fechas de sus productos (config/navidad.js). Se recalcula con
+    // cada rearmar(), que ya está programado para cuando empieza o termina la promo de cualquier producto.
+    promosNavidad: rangoDePromos(f.productos, idsPromosNavidad(), t),
+  };
 }
 
 // Las promos (y el regalo) se prenden y se apagan solas: cuando empieza o termina alguna, se vuelve a armar el
@@ -267,6 +276,14 @@ export async function getServiceGroups() {
  */
 export async function getRegalo() {
   return (await catalogo.cargar()).regalo;
+}
+
+/**
+ * Promos navideñas: { desde, hasta, activa } con el rango más amplio de las fechas de sus productos (las que Mar
+ * pone en /admin), o null si ninguno tiene fechas. `activa`: la sección del inicio y la barra de anuncio se ven.
+ */
+export async function getPromosNavidad() {
+  return (await catalogo.cargar()).promosNavidad ?? null;
 }
 
 /** Reseñas de clientas (home). Locales: no están en Supabase. */

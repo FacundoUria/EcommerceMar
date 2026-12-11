@@ -69,10 +69,19 @@ function useServicio(clave, fn) {
  * se monte una página, esa página arranca con los datos y no muestra skeleton.
  */
 export function precargarCatalogo() {
-  return Promise.all([service.getProducts(), service.getCategories(), service.getServiceGroups(), service.getBrands(), service.getReviews(), service.getRegalo()])
-    .then(([products, categories, serviceGroups, brands, reviews, regalo]) => {
+  return Promise.all([
+    service.getProducts(),
+    service.getCategories(),
+    service.getServiceGroups(),
+    service.getBrands(),
+    service.getReviews(),
+    service.getRegalo(),
+    service.getPromosNavidad(),
+  ])
+    .then(([products, categories, serviceGroups, brands, reviews, regalo, promosNavidad]) => {
       resueltos.set('reviews', reviews);
       resueltos.set('regalo', regalo);
+      resueltos.set('promosNavidad', promosNavidad);
       resueltos.set('products', products);
       resueltos.set('categories', categories);
       resueltos.set('serviceGroups', serviceGroups);
@@ -119,6 +128,11 @@ export const useBrands =() => useServicio('brands', service.getBrands);
 export const useProduct = (id) => useServicio(`product:${id}`, () => service.getProductById(id));
 /** Regalo con la compra vigente (lib/regalo.js) o null: data null también mientras carga. */
 export const useRegalo = () => useServicio('regalo', service.getRegalo);
+/**
+ * Promos navideñas ({ desde, hasta, activa }: rango más amplio de las fechas de sus productos en Supabase) o null:
+ * data null también mientras carga.
+ */
+export const usePromosNavidad = () => useServicio('promosNavidad', service.getPromosNavidad);
 
 /**
  * Pasos de /rutina (config/negocio.js) con las categorías que tienen productos en cada paso, en el orden de

@@ -58,6 +58,22 @@ export const campanaActiva = (t = ahoraPromo()) => vigente(CAMPANA.desde, CAMPAN
 /** ¿Está en curso el Especial de Navidad (inicio, /servicios y barra de anuncio)? Puede convivir con la campaña. */
 export const navidadActiva = (t = ahoraPromo()) => vigente(NAVIDAD.desde, NAVIDAD.hasta, t);
 
+/**
+ * Promo de un grupo de productos (filas de Supabase, solo las activas; `ids` de config, p. ej. las Promos
+ * navideñas): { desde, hasta, activa } con el rango MÁS AMPLIO de sus fechas (el primer día de todas y el último;
+ * hasta null = alguna sin último día), o null si ninguna tiene fechas. Así las fechas salen de un solo lugar: lo
+ * que Mar pone en /admin → cada producto → «Promoción». `activa`: dentro del rango y con alguna de esas promos
+ * vigente (en un hueco entre dos, no).
+ */
+export function rangoDePromos(filas, ids, t = ahoraPromo()) {
+  const conFecha = filas.filter((f) => ids.includes(f.id) && Number.isFinite(ms(f.promo_desde)));
+  if (!conFecha.length) return null;
+  const desde = conFecha.map((f) => f.promo_desde).reduce((a, b) => (ms(b) < ms(a) ? b : a));
+  const hasta = conFecha.some((f) => !f.promo_hasta) ? null : conFecha.map((f) => f.promo_hasta).reduce((a, b) => (ms(b) > ms(a) ? b : a));
+  const activa = vigente(desde, hasta, t) && conFecha.some((f) => vigente(f.promo_desde, f.promo_hasta, t));
+  return { desde, hasta, activa };
+}
+
 /** Próximo momento (ms) en que empieza o termina alguna de estas promos ([{ desde, hasta }], null se saltea), o null. */
 export function proximoCambio(rangos, t = ahoraPromo()) {
   let prox = null;

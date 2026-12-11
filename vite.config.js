@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { NEGOCIO } from './src/config/negocio.js';
+import { DECORACION_NAVIDAD } from './src/config/navidad.js';
 
 // Rutas con chunk propio (code-splitting) → archivo de la página en src/pages
 const RUTAS = {
@@ -59,6 +60,10 @@ function precargarRutaInicial() {
  * src/data/imagenes.json: el srcset del preload queda igual al del <img> del hero sin copiarlo a mano.
  */
 const HERO = '/img/mar/inicio'; // = HERO_FOTO de Home.jsx
+// Logo del shell: en diciembre (DECORACION_NAVIDAD, según el día del build; el rebuild diario de las 6:00 lo cambia
+// solo), el del gorro, el mismo que pone el header: no cambia de logo al montarse la app
+const logoDelShell = (t = Date.now()) =>
+  t >= Date.parse(DECORACION_NAVIDAD.desde) && t <= Date.parse(DECORACION_NAVIDAD.hasta) ? DECORACION_NAVIDAD.logo.replace(/\.webp$/, '') : '/img/marca/LOGO';
 function imagenesDelHtml() {
   return {
     name: 'imagenes-del-html',
@@ -67,12 +72,13 @@ function imagenesDelHtml() {
       handler(html) {
         const manifiesto = JSON.parse(readFileSync(new URL('./src/data/imagenes.json', import.meta.url), 'utf8'));
         const srcset = (k) => manifiesto[k].w.map((w) => `${k}-${w}.webp ${w}w`).join(', ');
+        const logo = logoDelShell();
         const cerca = (k, px) => `${k}-${manifiesto[k].w.find((w) => w >= px) ?? manifiesto[k].w.at(-1)}.webp`;
         return html
           .replaceAll('%HERO_SRC%', cerca(HERO, 640)) // = src de respaldo de SmartImg
           .replaceAll('%HERO_SRCSET%', srcset(HERO))
-          .replaceAll('%LOGO_SRC%', cerca('/img/marca/LOGO', 96))
-          .replaceAll('%LOGO_SRCSET%', srcset('/img/marca/LOGO'))
+          .replaceAll('%LOGO_SRC%', cerca(logo, 96))
+          .replaceAll('%LOGO_SRCSET%', srcset(logo))
           .replaceAll('%FAVICON%', cerca('/img/marca/logocito', 192))
           .replaceAll('%SITIO%', NEGOCIO.url); // og:url por defecto
       },

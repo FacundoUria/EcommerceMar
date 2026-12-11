@@ -1,17 +1,18 @@
 // Hora de las promos y si una promo está vigente. Todo en el navegador: la promo se prende y se apaga sola.
 // Vista previa: `?promo=preview` en cualquier URL simula estar adentro del Black Friday,
-// `?promo=navidad-preview`, adentro del Especial de Navidad (el primer día de cada una al mediodía; el de Navidad,
-// el primer día sin el Black Friday) y `?promo=2026-12-15` (una fecha AAAA-MM-DD), ese día al mediodía (hora
-// argentina). Queda en la pestaña hasta cerrarla o abrir `?promo=off`. No hay link a esto en ningún lado.
+// `?promo=navidad-preview`, adentro del Especial de Navidad (vouchers y decoración navideña: el primer día con los
+// dos y sin el Black Friday) y `?promo=2026-12-15` (una fecha AAAA-MM-DD), ese día; siempre al mediodía (hora
+// argentina). Queda en la pestaña hasta cerrarla o abrir `?promo=off` (vuelve a la fecha de hoy). No hay link a
+// esto en ningún lado.
 import { CAMPANA } from '../config/promo.js';
-import { NAVIDAD } from '../config/navidad.js';
+import { DECORACION_NAVIDAD, NAVIDAD } from '../config/navidad.js';
 
 const CLAVE = 'dh-promo-preview';
 const MEDIODIA = 12 * 3600 * 1000;
 // valor de ?promo= → desde cuándo simula (ms)
 const PREVIEWS = {
   preview: Date.parse(CAMPANA.desde),
-  'navidad-preview': Math.max(Date.parse(NAVIDAD.desde), Date.parse(CAMPANA.hasta) + 1000),
+  'navidad-preview': Math.max(Date.parse(NAVIDAD.desde), Date.parse(DECORACION_NAVIDAD.desde), Date.parse(CAMPANA.hasta) + 1000),
 };
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 /** Inicio (ms) de lo que simula un valor de ?promo=, o NaN si no es una vista previa. */
@@ -55,7 +56,7 @@ export function vigente(desde, hasta, t = ahoraPromo()) {
 /** ¿Está en curso la campaña de toda la tienda (barra de anuncio, forma de pago, pedido)? */
 export const campanaActiva = (t = ahoraPromo()) => vigente(CAMPANA.desde, CAMPANA.hasta, t);
 
-/** ¿Está en curso el Especial de Navidad (inicio, /servicios y barra de anuncio)? Puede convivir con la campaña. */
+/** ¿Está en curso el Especial de Navidad (los vouchers: inicio, /servicios y barra de anuncio)? Convive con otras promos. */
 export const navidadActiva = (t = ahoraPromo()) => vigente(NAVIDAD.desde, NAVIDAD.hasta, t);
 
 /**

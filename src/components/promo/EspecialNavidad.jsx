@@ -1,8 +1,8 @@
-// "Especial de Navidad" (promo de servicios: se reserva por WhatsApp con un código, no va al carrito). Se usa en
-// el inicio (entre el hero y las categorías; mientras dura el Black Friday, debajo de él) y arriba de /servicios.
-// En el inicio, debajo de los combos: los productos destacados de Navidad (Calendario de Adviento) y el regalo con
-// la compra (config/regalo.js), si está activo. Chunk aparte:
-// las dos páginas lo piden solo mientras la promo está vigente (el resto del año no se baja).
+// "Especial de Navidad": VOUCHERS DE REGALO (servicios; se compran por WhatsApp, no van al carrito ni a envíos) y se
+// canjean en enero. Se usa en el inicio (entre el hero y las categorías; con otras promos en la misma franja) y
+// arriba de /servicios. En el inicio, debajo de los vouchers: los productos destacados de Navidad (Calendario de
+// Adviento) y el regalo con la compra (config/regalo.js), si está activo. Chunk aparte: las dos páginas lo piden
+// solo mientras está vigente (el resto del año no se baja).
 // Textos, precios, códigos y fechas: src/config/navidad.js.
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
@@ -16,6 +16,7 @@ import Precio from '../ui/Precio.jsx';
 import Roll from '../ui/Roll.jsx';
 import Destellos, { ConDestellos, Estrella } from '../marca/Destellos.jsx';
 import { BotonLoQuiero, Gratis } from '../cart/Regalo.jsx';
+import FlyerVouchers from './FlyerVouchers.jsx';
 import { NAVIDAD, textoNavidad } from '../../config/navidad.js';
 import { REGALO } from '../../config/regalo.js';
 import { whatsappCon } from '../../config/negocio.js';
@@ -23,7 +24,8 @@ import { copiarTexto } from '../../lib/copiar.js';
 import { textoRegalo } from '../../lib/regalo.js';
 import { explotarDestellos } from '../../lib/destellos.js';
 import { colorDe } from '../../lib/colores.js';
-import { imgSm } from '../../lib/format.js';
+import { formatPrecio, imgSm } from '../../lib/format.js';
+import { fuenteImagen } from '../../lib/imagenes.js';
 import { useProducts, useRegalo } from '../../hooks/useCatalog.js';
 import { useCartAcciones } from '../../context/CartContext.jsx';
 import { useUIAcciones } from '../../context/UIContext.jsx';
@@ -39,49 +41,91 @@ const DESTELLOS_FONDO = [
 
 /**
  * `enInicio`: sección de borde a borde con su fondo (en /servicios va dentro de la página, sin fondo).
- * `sinFondo`: en el inicio debajo del Black Friday, que comparte el fondo con ella (lo pone Home.jsx).
+ * `sinFondo`: en el inicio junto con otras promos, que comparten el fondo con ella (lo pone Home.jsx).
+ * id="vouchers": el botón de la mini Mar del hero lleva hasta acá.
  */
 export default function EspecialNavidad({ enInicio = false, sinFondo = false }) {
-  const palabras = NAVIDAD.titulo.split(' ');
-  const ultima = palabras.pop();
+  const [titulo, ultima] = partirTitulo(NAVIDAD.titulo);
+  const [flyer, setFlyer] = useState(false);
   return (
     <section
+      id="vouchers"
       aria-labelledby="navidad-titulo"
       className={
         enInicio
-          ? `${sinFondo ? '' : 'fondo-salvia '}relative isolate overflow-hidden pt-8 pb-12 md:pt-12 md:pb-16`
-          : 'relative isolate mt-6 md:mt-8'
+          ? `${sinFondo ? '' : 'fondo-salvia '}relative isolate scroll-mt-20 overflow-hidden pt-8 pb-12 md:scroll-mt-24 md:pt-12 md:pb-16`
+          : 'relative isolate mt-6 scroll-mt-20 md:mt-8'
       }
     >
       {enInicio && <Destellos puntos={DESTELLOS_FONDO} className="-z-10" />}
       <div className={enInicio ? 'contenedor' : ''}>
-        <Reveal>
-          <ConDestellos>
-            <RevealText as="h2" id="navidad-titulo" className="text-4xl leading-tight md:text-5xl">
-              {palabras.join(' ')} <em className="texto-dorado">{ultima}</em>
-            </RevealText>
-          </ConDestellos>
-          <p className="mt-2 font-serif text-xl text-tinta md:text-2xl">{NAVIDAD.bajada}</p>
-          {NAVIDAD.incluye && (
-            <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-texto-suave">
-              <span className="font-bold text-tinta">Incluye:</span> {NAVIDAD.incluye}
+        {/* Mini Mar con gorro al lado del título. Mobile: foto + título en una fila y el resto debajo, a lo ancho;
+            desktop: la foto alta a la izquierda de todo el encabezado */}
+        <Reveal className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 md:gap-x-8 md:gap-y-2">
+          <FotoMar />
+          <div className="md:self-end">
+            <ConDestellos>
+              <RevealText as="h2" id="navidad-titulo" className="text-4xl leading-tight md:text-5xl">
+                {titulo} <em className="texto-dorado">{ultima}</em>
+              </RevealText>
+            </ConDestellos>
+          </div>
+          <div className="col-span-2 md:col-span-1 md:col-start-2 md:self-start">
+            <p className="font-serif text-xl leading-snug text-tinta md:text-2xl">{NAVIDAD.bajada}</p>
+            <p className="mt-3 inline-flex items-start gap-2 rounded-2xl bg-crema-card/80 px-3.5 py-2 text-[15px] leading-snug font-semibold text-bordo ring-1 ring-bordo/15">
+              <Icon name="reloj" size={18} strokeWidth={1.8} className="mt-px shrink-0" />
+              {NAVIDAD.aviso}
             </p>
-          )}
+            <div className="mt-3">
+              <button type="button" onClick={() => setFlyer(true)} className="btn btn-borde px-5 py-2.5 text-[15px]">
+                <Roll>
+                  <Icon name="ojo" size={17} /> Ver flyer
+                </Roll>
+              </button>
+            </div>
+          </div>
         </Reveal>
-        <ul className="mt-6 grid gap-4 md:grid-cols-2 md:gap-6">
-          {NAVIDAD.opciones.map((o, i) => (
-            <Reveal as="li" key={o.codigo} delay={cascada(i)} className="min-w-0">
-              <Opcion opcion={o} />
+
+        <ul className="mt-7 grid gap-4 md:mt-9 md:grid-cols-2 md:gap-6">
+          {NAVIDAD.vouchers.map((v, i) => (
+            <Reveal as="li" key={v.id} delay={cascada(i)} className="min-w-0">
+              <Voucher voucher={v} />
             </Reveal>
           ))}
         </ul>
-        {/* Letra chica: la mini Mar de desktop nunca la tapa (w-fit: la caja mide lo que el texto, no toda la fila) */}
-        <p data-evitar-mini-mar className="mt-4 w-fit text-sm leading-relaxed text-texto-suave">
-          {NAVIDAD.letraChica}
+        {/* Es una tarjeta de regalo, no un turno. La mini Mar de desktop nunca lo tapa (w-fit: la caja mide lo que
+            el texto, no toda la fila) */}
+        <p data-evitar-mini-mar className="mt-4 flex w-fit items-start gap-2 text-[15px] leading-snug text-texto-suave">
+          <Icon name="regalo" size={18} strokeWidth={1.8} className="mt-px shrink-0 text-dorado" />
+          {NAVIDAD.tarjeta}
         </p>
         {enInicio && <TiendaNavidad />}
       </div>
+      <FlyerVouchers abierto={flyer} onClose={() => setFlyer(false)} />
     </section>
+  );
+}
+
+/** Mini Mar con gorro y un regalo: la ilustración entera (con su fondo beige) en un marco redondeado dorado. */
+function FotoMar() {
+  const { src, srcSet } = fuenteImagen(NAVIDAD.foto, 320);
+  return (
+    <span className="relative block size-24 shrink-0 self-center md:row-span-2 md:size-44">
+      <span className="block size-full overflow-hidden rounded-[1.6rem] border-2 border-dorado/45 bg-crema-card p-1 shadow-suave md:rounded-[2.2rem] md:p-1.5">
+        <img
+          src={src}
+          srcSet={srcSet}
+          sizes="(min-width: 768px) 176px, 96px"
+          alt=""
+          width={446}
+          height={446}
+          loading="lazy"
+          decoding="async"
+          className="size-full rounded-[1.25rem] object-cover md:rounded-[1.8rem]"
+        />
+      </span>
+      <Acebo className="absolute -right-2 -bottom-2 w-10 md:-right-3 md:-bottom-3 md:w-14" />
+    </span>
   );
 }
 
@@ -225,54 +269,96 @@ const partirTitulo = (t) => {
   return [palabras.join(' '), ultima];
 };
 
-function Opcion({ opcion }) {
+
+/**
+ * Una card por voucher, como las del flyer de Mar: marco dorado fino, acebo en dos esquinas, el nombre en bordó, qué
+ * trae, "Antes" tachado y el precio en una cinta dorada. Abajo el código (VERANO) y «Comprar voucher 🎁» → WhatsApp
+ * con el mensaje armado (config/navidad.js). No pasa por el carrito ni por envíos.
+ */
+function Voucher({ voucher }) {
   const [copiado, setCopiado] = useState(null); // null | 'ok' | 'error'
   const copiar = async () => {
-    setCopiado((await copiarTexto(opcion.codigo)) ? 'ok' : 'error');
+    setCopiado((await copiarTexto(voucher.codigo)) ? 'ok' : 'error');
     setTimeout(() => setCopiado(null), 2500);
   };
   return (
-    <article className="card relative flex h-full flex-col overflow-hidden rounded-3xl p-5 md:p-7">
-      {/* Toque navideño: filete dorado arriba y dos estrellitas en la esquina */}
-      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-transparent via-dorado/70 to-transparent" />
-      <span aria-hidden="true" className="absolute top-4 right-4 flex items-start gap-1 text-dorado">
-        <Estrella className="size-3 opacity-60" />
-        <Estrella className="size-5" />
+    <article className="card relative flex h-full flex-col items-center overflow-hidden rounded-3xl px-5 pt-8 pb-5 text-center md:px-8 md:pt-10 md:pb-7">
+      {/* Toque del flyer: filete dorado por dentro y acebo arriba a la izquierda y abajo a la derecha */}
+      <span aria-hidden="true" className="pointer-events-none absolute inset-2 rounded-[1.1rem] border border-dorado/30" />
+      <Acebo className="absolute top-0.5 left-0.5 w-12 md:w-16" />
+      <Acebo className="absolute right-0.5 bottom-0.5 w-12 rotate-180 md:w-16" />
+      <span aria-hidden="true" className="absolute top-4 right-5 flex items-start gap-1 text-dorado">
+        <Estrella className="size-2.5 opacity-60" />
+        <Estrella className="size-4" />
       </span>
-      <h3 className="pr-10 font-serif text-2xl leading-snug text-tinta md:text-[1.7rem]">{opcion.nombre}</h3>
-      <Precio as="p" valor={NAVIDAD.precio} antes={NAVIDAD.antes} className="mt-2 text-3xl text-tinta" />
 
-      {/* El código, bien visible: "ticket" con borde punteado dorado */}
-      <div className="mt-5 rounded-2xl border-2 border-dashed border-dorado/50 bg-arena px-4 py-3.5">
-        <p className="text-[11px] font-bold tracking-[0.18em] text-dorado uppercase">Tu código</p>
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <p className="min-w-0 text-xl font-extrabold tracking-[0.06em] break-all text-verde md:text-2xl">{opcion.codigo}</p>
-          <button
-            type="button"
-            onClick={copiar}
-            aria-label={`Copiar código ${opcion.codigo}`}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-verde/30 bg-crema-card px-3 py-1.5 text-sm font-semibold text-verde transition hover:bg-salvia active:scale-95"
-          >
-            <Icon name={copiado === 'ok' ? 'check' : 'copiar'} size={16} strokeWidth={2} />
-            {copiado === 'ok' ? '¡Copiado!' : copiado === 'error' ? 'No se pudo' : 'Copiar código'}
-          </button>
-        </div>
+      <h3 className="px-6 font-serif text-2xl leading-tight tracking-wide text-bordo uppercase md:text-[1.75rem]">{voucher.nombre}</h3>
+      {/* "c/ células" no se separa en dos renglones */}
+      <p className="mt-2 max-w-xs text-[17px] leading-snug text-balance text-tinta md:max-w-md">{voucher.detalle.replaceAll('c/ ', 'c/\u00a0')}</p>
+
+      {/* Precio, código y botón abajo de todo: en desktop las dos cards los tienen a la misma altura */}
+      <p className="precio mt-auto pt-4 text-[15px] text-texto-suave">
+        Antes <s className="decoration-[1.5px]">{formatPrecio(voucher.antes)}</s>
+      </p>
+      <span className="cinta-precio mt-1.5 px-10 py-1.5 md:px-12">
+        <Precio valor={voucher.precio} className="text-3xl text-bordo md:text-4xl" />
+      </span>
+
+      {/* El código va en el mensaje de WhatsApp; acá, a la vista y para copiar */}
+      <div className="mt-5 flex w-full max-w-sm items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-dorado/45 bg-arena px-4 py-2.5 text-left">
+        <p className="min-w-0">
+          <span className="block text-[11px] font-bold tracking-[0.18em] text-dorado uppercase">Código</span>
+          <span className="block text-xl leading-tight font-extrabold tracking-[0.08em] break-all text-bordo">{voucher.codigo}</span>
+        </p>
+        <button
+          type="button"
+          onClick={copiar}
+          aria-label={`Copiar código ${voucher.codigo}`}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-verde/30 bg-crema-card px-3 py-1.5 text-sm font-semibold text-verde transition hover:bg-salvia active:scale-95"
+        >
+          <Icon name={copiado === 'ok' ? 'check' : 'copiar'} size={16} strokeWidth={2} />
+          {copiado === 'ok' ? '¡Copiado!' : copiado === 'error' ? 'No se pudo' : 'Copiar'}
+        </button>
         <span role="status" className="sr-only">
-          {copiado === 'ok' ? `Código ${opcion.codigo} copiado` : ''}
+          {copiado === 'ok' ? `Código ${voucher.codigo} copiado` : ''}
         </span>
       </div>
 
       <a
-        href={whatsappCon(textoNavidad(NAVIDAD.mensaje, opcion))}
+        href={whatsappCon(textoNavidad(NAVIDAD.mensaje, voucher))}
         target="_blank"
         rel="noopener noreferrer"
+        aria-label={`Comprar el ${voucher.nombre} por WhatsApp`}
         data-evitar-mini-mar // la mini Mar (desktop) no tapa el botón
-        className="btn btn-primario mt-5 w-full py-3.5 text-[15px]"
+        className="btn btn-primario btn-bordo mt-5 w-full max-w-sm py-3.5 text-base"
       >
         <Roll>
-          <Icon name="whatsapp" size={18} /> Reservar con este código
+          <Icon name="whatsapp" size={18} /> Comprar voucher 🎁
         </Roll>
       </a>
     </article>
+  );
+}
+
+/** Ramita de acebo (dos hojas verdes y tres frutos rojos), como las del flyer. SVG en línea, decorativa. */
+function Acebo({ className = '' }) {
+  return (
+    <svg viewBox="0 0 64 40" className={`pointer-events-none ${className}`} aria-hidden="true" focusable="false">
+      <path
+        d="M32 22C26 14 16 9 3 11c4 2 3 5 6 6-2 2-1 5 2 5-1 3 1 5 4 4 4 3 11 2 17-4Z"
+        fill="#3e6450"
+      />
+      <path
+        d="M32 22c4-9 13-15 27-15-3 3-2 6-5 7 2 2 1 5-2 6 1 3-1 5-4 4-3 4-10 4-16-2Z"
+        fill="#2f5240"
+      />
+      <path d="M31 21C23 16 14 13 6 12M33 21c6-6 14-11 23-13" fill="none" stroke="#e3e8da" strokeOpacity=".45" strokeWidth=".9" strokeLinecap="round" />
+      <circle cx="28.5" cy="25" r="3.4" fill="#a3283a" />
+      <circle cx="35" cy="24.5" r="3.4" fill="#b8323f" />
+      <circle cx="31.5" cy="29.8" r="3.4" fill="#93202f" />
+      <circle cx="27.5" cy="23.8" r="1" fill="#fff" fillOpacity=".55" />
+      <circle cx="34" cy="23.3" r="1" fill="#fff" fillOpacity=".55" />
+      <circle cx="30.5" cy="28.6" r="1" fill="#fff" fillOpacity=".5" />
+    </svg>
   );
 }

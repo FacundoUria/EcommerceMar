@@ -42,6 +42,9 @@
   --color-dorado: #7e602b; /* cursivas destacadas, detalles */
   --color-crema-card: #fffdf8; /* cards, drawer, quick view */
   --color-amarillo: #fed65b; /* SOLO el badge del carrito */
+  /* SOLO lo navideño (vouchers de regalo, del flyer de Mar): bordó/crema-card 9.9 · bordó/arena 8.8 ·
+     bordó sobre la cinta dorada 5.1 · crema sobre .btn-bordo 7.6 */
+  --color-bordo: #7a2131;
   --color-linea: rgb(34 56 43 / 0.1); /* bordes finos */
 
   --font-serif: 'Playfair Display', 'Georgia', serif;
@@ -308,6 +311,33 @@
   .barra-brillo::after {
     animation: none;
     opacity: 0;
+  }
+}
+
+/* ── Navidad (config/navidad.js) ── */
+/* «Comprar voucher 🎁»: el primario (brillo en hover incluido) con degradé bordó, como el flyer de los vouchers.
+   Sin capa: le gana al degradé verde de btn-primario. */
+.btn-bordo {
+  background-image: linear-gradient(135deg, #8a2637 0%, #6b1a28 100%);
+}
+/* Cinta dorada del precio de cada voucher (como la del flyer): puntas con muesca */
+.cinta-precio {
+  display: inline-block;
+  background-image: linear-gradient(100deg, #ead296 0%, #d9b46b 50%, #ead296 100%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%);
+}
+/* Guirnalda de luces bajo el header (Guirnalda.jsx): cada grupo de lamparitas es una capa y solo cambia su
+   opacidad (compositor, sin repintar). Movimiento reducido: quietas y prendidas. */
+.guirnalda-luces {
+  animation: guirnalda-luz 3.6s ease-in-out infinite;
+}
+@keyframes guirnalda-luz {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guirnalda-luces {
+    animation: none;
   }
 }
 

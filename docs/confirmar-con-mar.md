@@ -420,7 +420,7 @@ recortes de los flyers, sin los textos ni el precio.
 
 **Calendario de Adviento Dream Hair** (`calendario-de-adviento`, categoría «Promos»): $ 49.000 con «antes
 $ 65.000» tachado y el cartel «Lanzamiento». Descripción de Mar tal cual. También es la card destacada de la
-sección «Súper combo navideño» del inicio.
+sección navideña del inicio (debajo de los vouchers de regalo).
 1. **El precio de lanzamiento no tiene fecha de fin**: sigue hasta que Mar lo saque (/admin → Calendario de
    Adviento → «Promoción» → «Quitar la promoción» → «Guardar cambios»). Si prefiere que se termine solo, pone
    el «Último día» ahí mismo.
@@ -443,8 +443,8 @@ los pedidos desde **$ 50.000** (suma de los productos, sin el envío), del **04/
 ## 15. Promos navideñas: 3 Box + 4 promos (lunes 15/12 0:00 al martes 23/12 23:59)
 
 Flyers y fotos originales en `assets/productos/originales/2026-12-10/` (no se suben al repo). Cargado y
-programado: se prende y se apaga solo. Mientras dura, el inicio muestra «Promos navideñas» debajo del Súper
-combo (las 3 Box grandes y debajo las otras 4) y la barra de arriba suma «🎁 Box navideñas en caja lista para
+programado: se prende y se apaga solo. Mientras dura, el inicio muestra «Promos navideñas» debajo de los
+vouchers de regalo (las 3 Box grandes y debajo las otras 4) y la barra de arriba suma «🎁 Box navideñas en caja lista para
 regalar · hasta el 23/12». Todo en la categoría «Promos». Después del 23/12 los kits quedan ocultos (no se
 borran, como el Kit Antifrizz) y el cepillo y el Day After vuelven a su precio.
 
@@ -494,3 +494,30 @@ Confirmar:
     Satén ya se sacó de las Promos navideñas (terminó Navidad): Mar lo puede volver a usar cuando quiera
     (/admin → Kit de Satén → «Promoción» → fechas y precio nuevos → «Guardar cambios»).
 13. Las box cuentan para el **regalo del Óleo** (compras desde $ 50.000), como cualquier producto.
+
+## 16. Vouchers de regalo navideños + decoración de diciembre (11/12)
+
+Mar ya no tiene turnos en diciembre: el combo de corte + ozono / infrarrojo con código se reemplazó por
+dos **vouchers de regalo** que se compran ahora por WhatsApp y se canjean en enero 2027. Flyer corregido y
+dibujos originales en `assets/productos/originales/2026-12-11/` (no se suben al repo). Está en el inicio (entre
+la foto de Mar y las categorías, con «Ver flyer») y arriba de /servicios, hasta el **31/12 23:59**; desde el 1/1
+desaparece solo. No pasa por el carrito ni por envíos.
+
+| Voucher | Qué trae | Precio |
+|---|---|---|
+| Voucher de regalo navideño | Corte en seco + ozono o infrarrojo c/ células madre | $ 69.000 (antes $ 100.000) |
+| Voucher tratamientos navideños | Tratamiento profundo a elección: ozono o infrarrojo c/ células madre | $ 55.000 (antes $ 70.000) |
+
+«Comprar voucher 🎁» abre WhatsApp con: «¡Hola Mar! Quiero comprar el Voucher de regalo navideño (corte en
+seco + ozono o infrarrojo c/ células madre) a $69.000. Código: VERANO. Es para regalar a: ».
+
+Confirmar:
+
+1. **¿Un código VERANO para los dos vouchers o uno por voucher?** Por ahora VERANO en ambos (cada voucher
+   tiene su propio código en `src/config/navidad.js`: si son distintos, se cambia solo eso).
+2. **Tarjeta de regalo**: la web dice «Te lo entregamos en tarjeta de regalo, lista para regalar o
+   regalarte». ¿Cómo se entrega (la retiran en el estudio, va con el envío de un pedido)? Hoy lo coordina por
+   WhatsApp.
+3. **Decoración de diciembre** (sola del 1/12 al 31/12): guirnalda de luces debajo del menú, el logo con el
+   gorro de Papá Noel (sin las bolitas de la derecha) y la mini Mar con gorro y regalo en la sección de los
+   vouchers y, chiquita, sobre la foto del inicio (tocándola baja a los vouchers). ¿Le gusta?

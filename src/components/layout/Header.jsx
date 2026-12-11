@@ -4,12 +4,16 @@ import { m, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/reac
 import Icon from '../ui/Icon.jsx';
 import Roll from '../ui/Roll.jsx';
 import Destellos from '../marca/Destellos.jsx';
-
-const DESTELLO_LOGO = [{ x: '78%', y: '-14%', tam: 12 }];
+import Guirnalda from '../marca/Guirnalda.jsx';
 import CartBadge from './CartBadge.jsx';
 import { useCart } from '../../context/CartContext.jsx';
 import { NEGOCIO } from '../../config/negocio.js';
 import { imgFija } from '../../lib/imagenes.js';
+import { DECORACION_NAVIDAD } from '../../config/navidad.js';
+import { useDecoracionNavidad } from '../../hooks/useCampana.js';
+
+const DESTELLO_LOGO = [{ x: '78%', y: '-14%', tam: 12 }];
+const LOGO = '/img/marca/LOGO.webp';
 
 const LINKS = [
   { to: '/', label: 'Inicio', end: true },
@@ -26,6 +30,8 @@ const MOSTRAR_AL_AGREGAR_MS = 1800; // al agregar al carrito con el header ocult
 export default function Header() {
   const { abrir, cantidadBadge: cantidadTotal } = useCart();
   const reducido = useReducedMotion();
+  // Diciembre: logo con gorro (mismo encuadre y tamaño) y guirnalda de luces colgando del header
+  const navidad = useDecoracionNavidad();
   const { scrollY } = useScroll();
   const [compacto, setCompacto] = useState(false);
   const [oculto, setOculto] = useState(false);
@@ -86,7 +92,7 @@ export default function Header() {
             className="flex origin-left items-center gap-2.5"
           >
           <span className="relative shrink-0">
-            <img {...imgFija('/img/marca/LOGO.webp', 44)} alt="" width="44" height="44" className="size-10 rounded-full mix-blend-multiply md:size-11" />
+            <img {...imgFija(navidad ? DECORACION_NAVIDAD.logo : LOGO, 44)} alt="" width="44" height="44" className="size-10 rounded-full mix-blend-multiply md:size-11" />
             <Destellos puntos={DESTELLO_LOGO} pausarFuera={false} />
           </span>
           <span className="leading-none">
@@ -136,6 +142,7 @@ export default function Header() {
           </button>
         </div>
       </m.div>
+      {navidad && <Guirnalda oculta={oculto} />}
     </m.header>
   );
 }

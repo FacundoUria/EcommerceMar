@@ -19,6 +19,7 @@ import { HERO_CARDS } from '../config/hero.js';
 import Precio from '../components/ui/Precio.jsx';
 import { imgSm } from '../lib/format.js';
 import { colorDe } from '../lib/colores.js';
+import { fuenteImagen } from '../lib/imagenes.js';
 import Roll from '../components/ui/Roll.jsx';
 import Rulos from '../components/marca/Rulos.jsx';
 import AdornoTitulo from '../components/marca/AdornoTitulo.jsx';
@@ -59,14 +60,15 @@ function useResto() {
 // Promos vigentes (Black Friday): sección entre el hero y las categorías, en un chunk que se pide solo si hay
 // alguna. El resto del año no se dibuja ni se baja nada.
 const PromoInicio = lazy(() => import('./PromoInicio.jsx'));
-// Especial de Navidad (config/navidad.js): mismo lugar, mismo criterio (chunk aparte, solo mientras dura)
+// Especial de Navidad (config/navidad.js, los vouchers de regalo): mismo lugar, mismo criterio (chunk aparte, solo
+// mientras dura)
 const EspecialNavidad = lazy(() => import('../components/promo/EspecialNavidad.jsx'));
 
 /**
- * Promos del inicio: primero las del Black Friday (productos) y debajo el Especial de Navidad (servicios). Durante
- * las Promos navideñas (el rango más amplio de las fechas de sus productos en Supabase: usePromosNavidad) las
- * promos de productos van al revés: debajo del Súper combo, con las Box destacadas. Cuando hay promos y Navidad
- * comparten un solo fondo salvia: una franja, no dos seguidas.
+ * Promos del inicio: primero las del Black Friday (productos) y debajo el Especial de Navidad (vouchers de regalo,
+ * servicios). Durante las Promos navideñas (el rango más amplio de las fechas de sus productos en Supabase:
+ * usePromosNavidad) las promos de productos van al revés: debajo de los vouchers, con las Box destacadas. Cuando hay
+ * promos y Navidad comparten un solo fondo salvia: una franja, no dos seguidas.
  */
 function Especiales() {
   const navidad = useNavidadActiva();
@@ -219,6 +221,7 @@ function Hero() {
             if (!c || !pos) return null;
             return <MiniCard key={i} producto={c.producto} variante={c.variante} etiqueta={c.etiqueta} {...pos} y={reducido ? 0 : pos.y} />;
           })}
+          <MarVouchers />
         </div>
       </div>
 
@@ -231,6 +234,66 @@ function Hero() {
       </div>
     </section>
   );
+}
+
+/**
+ * Mientras están los vouchers de regalo (config/navidad.js): la mini Mar con gorro, chiquita y redonda arriba a la
+ * derecha de la foto; tocarla baja hasta la sección de los vouchers. Se monta recién después del load (igual entra
+ * con demora): su foto no compite con la del hero (LCP).
+ */
+function MarVouchers() {
+  const navidad = useNavidadActiva();
+  const reducido = useReducedMotion();
+  const cargada = usePaginaCargada();
+  if (!navidad || !cargada) return null;
+  const { src, srcSet } = fuenteImagen(NAVIDAD.foto, 192);
+  const ir = () => document.getElementById('vouchers')?.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'start' });
+  return (
+    <m.div
+      initial={{ opacity: 0, y: reducido ? 0 : 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, delay: 1.2 + DEMORA_INTRO, ease: EASE }}
+      className="absolute -top-[2%] -right-[6%] z-10 md:top-[3%] md:-right-[9%]"
+    >
+      <button
+        type="button"
+        onClick={ir}
+        aria-label="Ver los vouchers de regalo"
+        className="group flex flex-col items-center gap-1 transition active:scale-95"
+      >
+        <span className="block size-[4.5rem] overflow-hidden rounded-full border-2 border-dorado/50 bg-crema-card shadow-flotante ring-4 ring-crema-card/80 transition duration-300 group-hover:-translate-y-0.5 md:size-24">
+          {/* Zoom a la cara, el gorro y el regalo */}
+          <img
+            src={src}
+            srcSet={srcSet}
+            sizes="(min-width: 768px) 130px, 100px"
+            alt=""
+            width={446}
+            height={446}
+            loading="lazy"
+            fetchPriority="low"
+            decoding="async"
+            className="size-full origin-[50%_22%] scale-[1.4] object-cover"
+          />
+        </span>
+        <span className="rounded-full bg-bordo px-2.5 py-1 text-[11px] leading-none font-bold tracking-wide whitespace-nowrap text-crema-card shadow-suave">
+          Vouchers 🎁
+        </span>
+      </button>
+    </m.div>
+  );
+}
+
+/** true después del evento load de la página (lo de abajo de la prioridad espera a la foto del hero). */
+function usePaginaCargada() {
+  const [cargada, setCargada] = useState(() => document.readyState === 'complete');
+  useEffect(() => {
+    if (cargada) return undefined;
+    const listo = () => setCargada(true);
+    window.addEventListener('load', listo, { once: true });
+    return () => window.removeEventListener('load', listo);
+  }, [cargada]);
+  return cargada;
 }
 
 /**

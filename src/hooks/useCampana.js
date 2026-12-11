@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CAMPANA } from '../config/promo.js';
-import { NAVIDAD } from '../config/navidad.js';
+import { DECORACION_NAVIDAD, NAVIDAD } from '../config/navidad.js';
 import { ahoraPromo, proximoCambio, vigente } from '../lib/promo.js';
 
 /** true mientras `rango` ({ desde, hasta }) está vigente. Se prende y se apaga sola, aunque la página quede abierta. */
@@ -21,6 +21,9 @@ function useVigente(rango) {
 /** true mientras dura la campaña (Black Friday). */
 export const useCampanaActiva = () => useVigente(CAMPANA);
 
-/** true mientras dura el Especial de Navidad. */
+/** true mientras dura el Especial de Navidad (los vouchers de regalo). */
 export const useNavidadActiva = () => useVigente(NAVIDAD);
+
+/** true en diciembre: guirnalda bajo el header y logo con gorro (config/navidad.js → DECORACION_NAVIDAD). */
+export const useDecoracionNavidad = () => useVigente(DECORACION_NAVIDAD);
 // (Las Promos navideñas de productos no van acá: sus fechas salen de Supabase, usePromosNavidad de useCatalog.js)

@@ -1,45 +1,76 @@
-// "Especial de Navidad" (promo de servicios, no va al carrito). Todo lo editable está acá: textos, precios,
-// códigos y fechas. Se prende y se apaga sola por fecha, en el navegador, como el Black Friday
-// (config/promo.js), sin deploy. Vista previa: ?promo=navidad-preview (simula el primer día sin el Black Friday,
-// el 28/11, al mediodía). Fechas con la zona de Argentina (-03:00). Desde el 25/11 (pedido de Mar: ya agenda
-// turnos de diciembre): hasta el viernes 27/11 23:59 convive con el Black Friday (en el inicio va debajo de él y
-// la barra de anuncio rota los dos mensajes).
-// En los textos, {precio} se reemplaza por el precio ("$70.000"), {codigo} y {nombre} por los de cada opción.
-// Ojo (Mar, 26/11): su "corte + tratamiento" común vale $63.000. En la promo NUNCA "corte + tratamiento" a secas
-// (parece más caro): siempre con ozonoterapia o infrarrojo.
+// "Especial de Navidad": VOUCHERS DE REGALO (servicios; no van al carrito ni a envíos). Mar no tiene turnos en
+// diciembre (11/12): se compran ahora por WhatsApp, se entregan en una tarjeta de regalo y se canjean en enero
+// 2027. Reemplazan al combo de corte + tratamiento con código (25/11 al 10/12). Todo lo editable está acá:
+// textos, precios, códigos y fechas (no son productos de /admin). Se prende y se apaga sola por fecha, en el
+// navegador, como el Black Friday (config/promo.js), sin deploy: desde el 1/1 no se ve más. Vista previa: ?promo=navidad-preview (el primer día, al
+// mediodía), ?promo=AAAA-MM-DD (ese día) y ?promo=off (vuelve a hoy). Fechas con la zona de Argentina (-03:00).
+// En el inicio (entre el hero y las categorías) y arriba de /servicios; en el inicio, debajo van el Calendario de
+// Adviento y el regalo con la compra.
+// En los textos: {nombre}, {detalle} (en minúscula), {precio} ("$69.000") y {codigo} de cada voucher; {desde} = el
+// precio más bajo. Ojo (Mar, 26/11): su "corte + tratamiento" común vale $63.000: NUNCA "corte + tratamiento" a
+// secas (parece más caro), siempre con ozono o infrarrojo.
 export const NAVIDAD = {
-  desde: '2026-11-25T00:00:00-03:00',
+  desde: '2026-12-11T00:00:00-03:00',
   hasta: '2026-12-31T23:59:59-03:00',
 
-  titulo: 'Súper combo navideño', // la última palabra va en cursiva dorada
-  bajada: 'Corte en seco + finalización + tratamiento de ozonoterapia o infrarrojo',
-  precio: 70000,
-  antes: 100000,
-  incluye: '', // "Incluye: …" debajo de la bajada (vacío = no se muestra: la bajada ya dice qué trae)
-  // Una card por opción: el nombre va arriba del precio
-  opciones: [
-    { codigo: 'NAVIDADOZONO', nombre: 'Corte + Ozonoterapia capilar' },
-    { codigo: 'NAVIDADINFRARROJO', nombre: 'Corte + Tratamiento infrarrojo' },
-  ],
-  letraChica: 'Válido para canjear durante diciembre con turno previo. Reservá con tu código.',
+  titulo: 'Vouchers de regalo', // la última palabra va en cursiva dorada
+  bajada: '¡Regalá para estas fiestas y usalo en todo enero!', // textos del flyer de Mar, tal cual
+  aviso: 'Diciembre sin disponibilidad · Válidos para canjear durante todo enero 2027',
+  tarjeta: 'Te lo entregamos en tarjeta de regalo, lista para regalar o regalarte',
+  // Flyer corregido de Mar (11/12), se abre con «Ver flyer»
+  flyer: '/img/banners/vouchers-navidad.webp',
+  flyerAlt:
+    'Flyer de Dream Hair: Vouchers de regalo. ¡Regalá para estas fiestas y usalo en todo enero! Diciembre sin disponibilidad, válidos para canjear durante todo enero 2027. Voucher de regalo navideño: corte en seco + ozono o infrarrojo c/ células madre, $69.000 (antes $100.000). Voucher tratamientos navideños: tratamiento profundo a elección, ozono o infrarrojo c/ células madre, $55.000 (antes $70.000). En tarjeta de regalo lista para regalar o regalarte.',
+  // Mini Mar con gorro y un regalo (marco redondeado con su fondo beige)
+  foto: '/img/marca/mini-mar-navidad.webp',
 
-  // Productos de la tienda destacados en la sección del inicio (debajo de los combos), por id, con una bajada
+  // Una card por voucher. `codigo`: el código promocional de cada uno (hoy VERANO en los dos; si Mar los separa,
+  // se cambia solo acá).
+  vouchers: [
+    {
+      id: 'regalo',
+      nombre: 'Voucher de regalo navideño',
+      detalle: 'Corte en seco + ozono o infrarrojo c/ células madre',
+      precio: 69000,
+      antes: 100000,
+      codigo: 'VERANO',
+    },
+    {
+      id: 'tratamientos',
+      nombre: 'Voucher tratamientos navideños',
+      detalle: 'Tratamiento profundo a elección: ozono o infrarrojo c/ células madre',
+      precio: 55000,
+      antes: 70000,
+      codigo: 'VERANO',
+    },
+  ],
+
+  // WhatsApp de cada voucher («Comprar voucher 🎁»)
+  mensaje: '¡Hola Mar! Quiero comprar el {nombre} ({detalle}) a {precio}. Código: {codigo}. Es para regalar a: ',
+
+  // Productos de la tienda destacados en la sección del inicio (debajo de los vouchers), por id, con una bajada
   // corta. Si Mar lo oculta o lo borra, no se ve. Mientras dura la Navidad no se repiten en la sección de promos.
   // Al lado va el regalo con la compra (config/regalo.js), si está activo.
   destacados: [{ id: 'calendario-de-adviento', bajada: '¡12 sorpresas para abrir hasta Navidad!' }],
 
-  // Barra de anuncio (reemplaza a los mensajes de siempre mientras dura; con el Black Friday, rotan los dos). En
-  // mobile va partida en dos.
-  anuncio: '🎄 Súper combo navideño · corte + ozono o infrarrojo {precio} · reservá con tu código',
-  anuncioMobile: ['🎄 Súper combo navideño · reservá con tu código', '🎄 Corte + ozono o infrarrojo {precio}'],
+  // Barra de anuncio (reemplaza a los mensajes de siempre mientras dura; con otras promos, rotan). En mobile va
+  // partida en dos.
+  anuncio: '🎁 Vouchers de regalo desde {desde} · ¡regalá para estas fiestas y usalo en todo enero!',
+  anuncioMobile: ['🎁 Vouchers de regalo desde {desde}', '🎁 Regalá ahora y usalo en todo enero'],
+};
 
-  // WhatsApp de cada opción ("Reservar con este código")
-  mensaje: '¡Hola Mar! 🎄 Quiero reservar turno con el código {codigo} ({nombre} · Súper combo navideño {precio}). ¿Qué días tenés?',
+// Decoración navideña de toda la tienda (guirnalda de luces bajo el header y logo con gorro): solo en diciembre. Se
+// prende y se apaga sola por fecha, con las mismas vistas previas (?promo=navidad-preview la muestra,
+// ?promo=2027-01-02 no).
+export const DECORACION_NAVIDAD = {
+  desde: '2026-12-01T00:00:00-03:00',
+  hasta: '2026-12-31T23:59:59-03:00',
+  logo: '/img/marca/logo-navidad.webp', // mismo encuadre que /img/marca/LOGO.webp
 };
 
 // "Promos navideñas" de productos (Mar, 10/12; hoy del lunes 15/12 0:00 al martes 23/12 23:59). Las FECHAS salen de
 // un solo lugar: la «Promoción» de cada producto en Supabase (/admin). La sección del inicio (dentro de la franja de
-// Navidad, debajo del Súper combo) y el mensaje de la barra de anuncio duran el rango más amplio de los productos de
+// Navidad, debajo de los vouchers) y el mensaje de la barra de anuncio duran el rango más amplio de los productos de
 // esta lista que estén activos (lib/promo.js → rangoDePromos): si Mar cambia una fecha desde /admin, se adaptan
 // solos. Acá solo va qué productos son, en qué orden y los textos. Vista previa: ?promo=2026-12-15 (o cualquier
 // fecha AAAA-MM-DD, al mediodía). Ojo: si Mar reusa uno de estos productos para otra promo, sacarlo de la lista: si
@@ -57,7 +88,7 @@ export const PROMOS_NAVIDAD = {
   ],
   // Las otras promos (las del flyer), en este orden; una promo vigente que no esté en la lista va al final
   orden: ['cepillo-detangle-bounce', 'spray-revitalizante', 'kit-han-skala'],
-  // Barra de anuncio: rota con los mensajes del Súper combo. En mobile, partido en dos. {hasta}: el último día del
+  // Barra de anuncio: rota con los mensajes de los vouchers. En mobile, partido en dos. {hasta}: el último día del
   // rango ("23/12"); si alguna promo no tiene último día, se saca " · hasta el {hasta}".
   anuncio: '🎁 Box navideñas en caja lista para regalar · hasta el {hasta}',
   anuncioMobile: ['🎁 Box navideñas en caja lista para regalar', '🎁 Box navideñas · hasta el {hasta}'],
@@ -71,9 +102,15 @@ const diaMes = new Intl.DateTimeFormat('es-AR', { day: '2-digit', month: '2-digi
 export const textoPromosNavidad = (plantilla, hasta) =>
   hasta ? plantilla.replaceAll('{hasta}', diaMes.format(new Date(hasta))) : plantilla.replace(/\s*·?\s*hasta el \{hasta\}/g, '');
 
-/** "$70.000" (así lo escribe Mar en los textos; en la página los precios van con formatPrecio). */
+/** "$69.000" (así lo escribe Mar en los textos; en la página los precios van con formatPrecio). */
 const precioTexto = (n) => `$${new Intl.NumberFormat('es-AR').format(n)}`;
+const minuscula = (t = '') => t.charAt(0).toLowerCase() + t.slice(1);
 
-/** Reemplaza {precio}, {codigo} y {nombre}. */
-export const textoNavidad = (plantilla, opcion = {}) =>
-  plantilla.replaceAll('{precio}', precioTexto(NAVIDAD.precio)).replaceAll('{codigo}', opcion.codigo ?? '').replaceAll('{nombre}', opcion.nombre ?? '');
+/** Reemplaza {nombre}, {detalle} (en minúscula), {precio} y {codigo} del voucher, y {desde} (el más barato). */
+export const textoNavidad = (plantilla, voucher = {}) =>
+  plantilla
+    .replaceAll('{desde}', precioTexto(Math.min(...NAVIDAD.vouchers.map((v) => v.precio))))
+    .replaceAll('{nombre}', voucher.nombre ?? '')
+    .replaceAll('{detalle}', minuscula(voucher.detalle))
+    .replaceAll('{precio}', voucher.precio ? precioTexto(voucher.precio) : '')
+    .replaceAll('{codigo}', voucher.codigo ?? '');

@@ -80,6 +80,16 @@ export const FUENTES = {
   'productos/box-mantenimiento': { archivo: O('productos', B(' (3)')), fondo: 'escena' },
   'productos/box-bye-frizz': { archivo: O('productos', B(' (2)')), recorte: { left: 0, top: 320, width: 720, height: 900 }, fondo: 'escena' },
   'productos/kit-han-skala': { archivo: O('productos', '2026-12-10/kit-han-skala.png') },
+  // Vouchers de regalo y decoración navideña (zip del 11/12, originales en assets/productos/originales/2026-12-11/):
+  // el flyer corregido de los vouchers (se abre con «Ver flyer») y la mini Mar con gorro, recortada cuadrada sin el
+  // texto rojo de abajo (usa su fondo beige dentro de un marco). El logo con gorro (marca/logo-navidad.png) no está
+  // acá: la copia de assets/ ya es el recorte (círculo + gorro, sin las bolitas ni la estrella, fondo transparente
+  // y el mismo encuadre que LOGO).
+  'banners/vouchers-navidad': { archivo: O('productos', '2026-12-11/WhatsApp Image 2026-12-11 at 13.57.58.jpeg') },
+  'marca/mini-mar-navidad': {
+    archivo: O('productos', '2026-12-11/WhatsApp Image 2026-12-11 at 14.07.41 (1).jpeg'),
+    recorte: { left: 24, top: 0, width: 446, height: 446 },
+  },
 };
 
 const EXT = /\.(jpe?g|png|webp)$/i;

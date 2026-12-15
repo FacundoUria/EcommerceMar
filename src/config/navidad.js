@@ -97,8 +97,14 @@ export const PROMOS_NAVIDAD = {
     { id: 'box-mantenimiento', bajada: EN_CAJA },
     { id: 'box-bye-frizz', bajada: EN_CAJA },
   ],
-  // Las otras promos (las del flyer), en este orden; una promo vigente que no esté en la lista va al final
-  orden: ['cepillo-detangle-bounce', 'spray-revitalizante', 'kit-han-skala'],
+  // Las otras promos (las del flyer), en este orden; una promo vigente que no esté en la lista va al final. Precios y
+  // tachado: en la «Promoción» de cada producto (Supabase). La única promo de cepillo es el viral doble (Mar, 15/12:
+  // el Detangle que estaba era un error y volvió a su precio).
+  orden: [
+    'cepillo-viral-doble', // Cepillo viral doble · antes $13.000 → $10.000
+    'spray-revitalizante', // Day After de Cantú · antes $25.000 → $10.000
+    'kit-han-skala', // Shampoo HAN + Skala + scrunchie de regalo · $21.000
+  ],
   // Barra de anuncio: rota con los mensajes de los vouchers. En mobile, partido en dos. {hasta}: el último día del
   // rango ("23/12"); si alguna promo no tiene último día, se saca " · hasta el {hasta}".
   anuncio: '🎁 Box navideñas en caja lista para regalar · hasta el {hasta}',

@@ -453,16 +453,17 @@ borran, como el Kit Antifrizz) y el cepillo y el Day After vuelven a su precio.
 | Box Inicial | `box-inicial` (nuevo) | $ 40.000 (valor por separado $ 52.900) |
 | Box Mantenimiento | `box-mantenimiento` (nuevo) | $ 45.000 (valor por separado $ 51.500) |
 | Box Bye Frizz | `box-bye-frizz` (nuevo) | $ 48.000 (valor por separado $ 58.000) |
-| Cepillo Bounce | Cepillo Definidor Detangle (`cepillo-detangle-bounce`) | $ 10.000, antes $ 12.000 |
+| Cepillo viral doble | Cepillo viral doble (`cepillo-viral-doble`) | $ 10.000, antes $ 13.000 |
 | Kit de Satén | el Kit Antifrizz del Black Friday, renombrado (`kit-antifrizz`) | $ 16.000, sin tachado |
 | Day After de Cantú | Comeback Curl Next Day Curl Revitalizer 355 ml (`spray-revitalizante`) | $ 10.000, antes $ 25.000 |
 | Shampoo HAN + Skala + scrunchie de regalo | `kit-han-skala` (nuevo, con dos «Elegí…») | $ 21.000 |
 
 Confirmar:
 
-1. **Cepillo Bounce**: se tomó el **Definidor Detangle** ($ 12.000; en Tiendanube se llamaba «detangle
-   bounce»). El dibujo del flyer se parece más al **Cepillo Definidor viral** ($ 16.000, el de la cola en
-   punta). ¿Cuál es? Si es el viral, se pasa la promo a ese producto.
+1. ~~**Cepillo Bounce**: ¿cuál es?~~ **Resuelto (Mar, 15/12):** la ÚNICA promo de cepillo es el **Cepillo
+   viral doble** (el rosa de plástico con peine), de **$ 13.000 a $ 10.000**, con las mismas fechas que el
+   resto. El **Definidor Detangle** (`cepillo-detangle-bounce`), que se había tomado por error, volvió a su
+   precio de siempre ($ 12.000) y quedó sin promo.
 2. **Day After de Cantú**: ¿es el mismo de la tienda (355 ml, $ 25.000)? A $ 10.000 queda a menos de la mitad.
 3. **Kit de Satén**: es el Kit Antifrizz con otro nombre (cofia + funda + scrunchie, color a coordinar). Ya no
    muestra el «antes $ 27.000» del Black Friday (no tiene precio normal). ¿Se llama «Kit de Satén» de ahora en

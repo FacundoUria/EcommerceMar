@@ -3,17 +3,18 @@ import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router';
 import { AnimatePresence, m } from 'motion/react';
 import Icon from '../ui/Icon.jsx';
-import { fuenteImagen, imgFija } from '../../lib/imagenes.js';
-import { ASPECTO, FIGURA, medir } from './miniMarGeo.js';
+import Destellos from './Destellos.jsx';
+import { imgFija } from '../../lib/imagenes.js';
 
-// El asomo (figura grande, globito) y el chat van en chunks aparte: se piden al asomar / al tocar el
-// botón, y se precargan cuando el navegador está ocioso después del load (junto con la figura).
-const cargarPanel = () => import('./MiniMarPanel.jsx');
+// El chat va en un chunk aparte: se pide al tocar el botón y se precarga cuando el navegador está ocioso
+// después del load.
 const cargarChat = () => import('./ChatMar.jsx');
-const Panel = lazy(cargarPanel);
 const Chat = lazy(cargarChat);
-const ASOMA_MS = 3000;
+const ASOMA_MS = 3000; // cuánto se ve el globito
+const PAUSA_MS = 700; // asoma cuando deja de scrollear este tanto (no en pleno movimiento)
 const CLAVE_ASOMO = 'dh-asomo';
+const EASE = [0.22, 1, 0.36, 1];
+const DESTELLO_GLOBO = [{ x: '-8%', y: '-50%', tam: 10 }];
 
 /** Corre `fn` cuando el navegador está ocioso, después del load (Safari no tiene requestIdleCallback). */
 function enIdle(fn) {
@@ -38,75 +39,121 @@ function primeraVez() {
  * Mini Mar en mobile (en desktop está el widget flotante de MiniMar.jsx). Es el botón central del
  * bottom nav: tocarlo abre el chat de mini Mar (ChatMar.jsx: bottom sheet al 85% del alto; el bottom nav
  * se esconde mientras está abierto). Se cierra con la X del chat, tocando afuera o con Esc.
- * - La primera vez de la sesión, cuando ya bajó del hero (o a los 8 s en páginas sin hero), asoma sola
- *   ~3 s hasta la cintura, sin overlay, y vuelve a esconderse en el botón.
- * - Movimiento reducido: aparece y desaparece con fade (MotionConfig anula los desplazamientos).
+ * - La primera vez de la sesión, cuando ya bajó del hero (o a los 300px / 8 s en páginas sin hero) y
+ *   recién cuando deja de scrollear, el botón da un saltito y le sale arriba un globito chico "¿Te ayudo a
+ *   elegir?" (~3 s; si vuelve a scrollear, se va en el acto). Pegado al botón, sobre el borde de la barra:
+ *   casi no pisa las cards (antes asomaba la figura hasta la cintura y el globito iba a su izquierda,
+ *   encima de los nombres de los productos).
+ * - Movimiento reducido: el globito aparece y desaparece con fade (MotionConfig anula los desplazamientos).
  */
 export default function BotonMarMobile() {
   const [estado, setEstado] = useState('cerrada'); // 'cerrada' | 'abierta' | 'asomando'
-  const [geo, setGeo] = useState(null);
-  const boton = useRef(null);
   const { pathname } = useLocation();
   const abierta = estado === 'abierta';
+  const asomando = estado === 'asomando';
   const estadoRef = useRef(estado);
   useEffect(() => {
     estadoRef.current = estado;
   }, [estado]);
 
-  const mostrar = useCallback((nuevo) => {
-    setGeo(medir(boton.current?.closest('ul')));
-    setEstado(nuevo);
-  }, []);
+  const abrir = useCallback(() => setEstado('abierta'), []);
   const cerrar = useCallback(() => setEstado('cerrada'), []);
 
-  // En idle después del load: el chunk del panel y la figura (así no esperan cuando se abre)
-  useEffect(() => {
-    enIdle(() => {
-      cargarPanel();
-      cargarChat();
-      const img = new Image();
-      img.src = fuenteImagen(FIGURA, Math.round(280 * ASPECTO * Math.min(window.devicePixelRatio || 1, 3))).src;
-    });
-  }, []);
+  // En idle después del load: el chunk del chat (así no espera cuando se abre)
+  useEffect(() => enIdle(cargarChat), []);
 
   // Cambio de página → se cierra
   useEffect(() => cerrar(), [pathname, cerrar]);
 
   // Abierta: Esc, bloqueo de scroll y foco los maneja el chat (ChatMar.jsx)
 
-  // Asomo de la primera vez: al bajar del hero (home) o a los 8 s / 300px en páginas sin hero
+  // Asomo de la primera vez: al bajar del hero (home) o a los 300px / 8 s en páginas sin hero, y recién
+  // cuando deja de scrollear (PAUSA_MS)
   const asomoHecho = useRef(false);
   const timerAsomo = useRef(0);
   useEffect(() => () => clearTimeout(timerAsomo.current), []);
   useEffect(() => {
     if (asomoHecho.current) return;
+    let listo = false;
+    let pausa = 0;
     const asomar = () => {
       if (asomoHecho.current) return;
       asomoHecho.current = true;
       // Si ya abrió el chat, no hace falta asomar (y no se lo cierra)
       if (estadoRef.current !== 'cerrada' || !primeraVez() || document.documentElement.dataset.overlay) return;
-      mostrar('asomando');
+      setEstado('asomando');
       timerAsomo.current = setTimeout(() => setEstado((e) => (e === 'asomando' ? 'cerrada' : e)), ASOMA_MS);
     };
-    const chequear = () => {
-      const hero = document.querySelector('[data-hero]');
-      if (hero ? window.scrollY > hero.offsetHeight * 0.7 : window.scrollY > 300) asomar();
+    const esperarPausa = () => {
+      clearTimeout(pausa);
+      pausa = setTimeout(asomar, PAUSA_MS);
     };
-    const t = setTimeout(() => !document.querySelector('[data-hero]') && asomar(), 8000);
+    const chequear = () => {
+      if (!listo) {
+        const hero = document.querySelector('[data-hero]');
+        listo = hero ? window.scrollY > hero.offsetHeight * 0.7 : window.scrollY > 300;
+      }
+      if (listo) esperarPausa();
+    };
+    const t = setTimeout(() => {
+      if (document.querySelector('[data-hero]')) return;
+      listo = true;
+      esperarPausa();
+    }, 8000);
     window.addEventListener('scroll', chequear, { passive: true });
     return () => {
       clearTimeout(t);
+      clearTimeout(pausa);
       window.removeEventListener('scroll', chequear);
     };
-  }, [pathname, mostrar]);
+  }, [pathname]);
+
+  // Si vuelve a scrollear mientras está el globito, se va en el acto: nunca queda encima de lo que quiere ver
+  useEffect(() => {
+    if (!asomando) return;
+    const desde = window.scrollY;
+    const irse = () => Math.abs(window.scrollY - desde) > 24 && setEstado((e) => (e === 'asomando' ? 'cerrada' : e));
+    window.addEventListener('scroll', irse, { passive: true });
+    return () => window.removeEventListener('scroll', irse);
+  }, [asomando]);
 
   return (
     <li className="flex flex-1 items-center justify-center self-stretch">
-      <span className="relative">
+      {/* Al asomar, el botón da un saltito (con movimiento reducido, quieto) */}
+      <m.span
+        className="relative"
+        animate={asomando ? { y: [0, -7, 0, -3, 0] } : { y: 0 }}
+        transition={asomando ? { duration: 0.9, ease: 'easeOut', times: [0, 0.3, 0.6, 0.8, 1] } : { duration: 0.2 }}
+      >
+        {/* Globito chico pegado arriba del botón, con la colita hacia él: tocarlo abre el chat */}
+        <AnimatePresence>
+          {asomando && (
+            <m.div
+              key="globo"
+              className="absolute bottom-[calc(100%+4px)] left-1/2 z-10 -translate-x-1/2"
+              style={{ transformOrigin: '50% 100%' }}
+              initial={{ opacity: 0, y: 6, scale: 0.85 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 4, scale: 0.92, transition: { duration: 0.2 } }}
+              transition={{ duration: 0.35, ease: EASE, delay: 0.15 }}
+            >
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-hidden="true"
+                onClick={abrir}
+                className="relative block rounded-full bg-crema-card px-3 py-1.5 text-xs leading-tight font-bold whitespace-nowrap text-tinta shadow-flotante ring-1 ring-linea"
+              >
+                ¿Te ayudo a elegir?
+                <span className="absolute top-full left-1/2 size-2.5 -translate-x-1/2 -translate-y-[5px] rotate-45 border-r border-b border-linea bg-crema-card" />
+                <Destellos puntos={DESTELLO_GLOBO} />
+              </button>
+            </m.div>
+          )}
+        </AnimatePresence>
         <button
-          ref={boton}
           type="button"
-          onClick={() => (abierta ? cerrar() : mostrar('abierta'))}
+          onClick={() => (abierta ? cerrar() : abrir())}
           aria-expanded={abierta}
           aria-label={abierta ? 'Cerrar el chat con Mar' : '¿Te ayudo a elegir? Abrir el chat con Mar'}
           // Fondo arena (por la transparencia del avatar); verde solo cuando muestra la X
@@ -141,14 +188,9 @@ export default function BotonMarMobile() {
             <Icon name="chat" size={11} strokeWidth={2.4} />
           </span>
         )}
-      </span>
+      </m.span>
       {createPortal(
         <AnimatePresence>
-          {estado === 'asomando' && geo && (
-            <Suspense key="asomo" fallback={null}>
-              <Panel geo={geo} onAbrir={() => mostrar('abierta')} />
-            </Suspense>
-          )}
           {abierta && (
             <Suspense key="chat" fallback={null}>
               <Chat modo="sheet" onClose={cerrar} />

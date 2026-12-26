@@ -442,6 +442,9 @@ los pedidos desde **$ 50.000** (suma de los productos, sin el envío), del **04/
 
 ## 15. Promos navideñas: 3 Box + 4 promos (lunes 15/12 0:00 al martes 23/12 23:59)
 
+**Actualizado el 26/12:** Cepillo viral doble, Day After y Shampoo HAN + Skala siguen **hasta el 31/12 23:59**
+(ver el punto 17). Las 3 Box y el Kit de Satén terminaron el 23/12.
+
 Flyers y fotos originales en `assets/productos/originales/2026-12-10/` (no se suben al repo). Cargado y
 programado: se prende y se apaga solo. Mientras dura, el inicio muestra «Promos navideñas» debajo de los
 vouchers de regalo (las 3 Box grandes y debajo las otras 4) y la barra de arriba suma «🎁 Box navideñas en caja lista para
@@ -498,6 +501,8 @@ Confirmar:
 
 ## 16. Vouchers de regalo navideños + decoración de diciembre (11/12)
 
+**Actualizado el 26/12: Mar sacó los vouchers de la web.** La decoración sigue hasta el 31/12.
+
 Mar ya no tiene turnos en diciembre: el combo de corte + ozono / infrarrojo con código se reemplazó por
 dos **vouchers de regalo** que se compran ahora por WhatsApp y se canjean en enero 2027. Flyer corregido y
 dibujos originales en `assets/productos/originales/2026-12-11/` (no se suben al repo). Está en el inicio (entre
@@ -528,3 +533,19 @@ Confirmar:
    está la sección. **¿El Calendario de Adviento se sigue vendiendo en enero?** Su precio de lanzamiento no
    tiene último día: desde el 1/1 queda en la sección «Promos» del inicio. Si no, que le ponga último día en
    «Promoción» (o lo oculte) desde /admin.
+
+## 17. Fin de año (26/12)
+
+Hecho: vouchers de regalo afuera; Cepillo viral doble, Day After y Shampoo HAN + Skala extendidos hasta el
+31/12 23:59 con los mismos precios; el regalo del Óleo sigue igual (hasta el 31/12).
+
+Confirmar:
+
+1. **Shampoo HAN + Skala** (`kit-han-skala`): quedó **oculto** desde /admin el 26/12 a las 11:08. ¿Fue a
+   propósito? Mientras esté oculto no se ve, aunque la promo siga hasta el 31/12. En el mismo momento se ocultó
+   el Kit El preferido (Black Friday), que ya estaba fuera de fecha: en la tienda no cambia nada.
+2. **Kit de Satén**: terminó el 23/12. ¿Se extiende, vuelve con otra fecha o queda apagado?
+3. **Calendario de Adviento después de Navidad**: está «Sin stock» y sigue a la vista con el precio de
+   lanzamiento, sin último día. Desde el 1/1 pasa a la sección «Promos» del inicio. ¿Se oculta?
+4. **Vouchers de descuento de enero**: ¿qué descuento, en qué servicios o productos, desde y hasta cuándo, con
+   qué código y cómo se usan?

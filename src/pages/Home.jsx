@@ -278,7 +278,7 @@ function MarNavidad() {
       <button
         type="button"
         onClick={ir}
-        aria-label={`${EDICION_NAVIDAD.titulo}: ver vouchers, promos y regalos`}
+        aria-label={`${EDICION_NAVIDAD.titulo}: ver promos y regalos`}
         className="group flex flex-col items-center gap-1 transition active:scale-95"
       >
         <span className="block size-[4.5rem] overflow-hidden rounded-full border-2 border-dorado/50 bg-crema-card shadow-flotante ring-4 ring-crema-card/80 transition duration-300 group-hover:-translate-y-0.5 md:size-24">

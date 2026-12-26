@@ -188,89 +188,6 @@
    "variantes": []
   },
   {
-   "id": "kit-han-skala",
-   "nombre": "Shampoo HAN + Skala + scrunchie de regalo",
-   "nombre_corto": "Shampoo HAN + Skala + scrunchie",
-   "marca": null,
-   "categoria_id": "promos",
-   "precio": 21000,
-   "tamano": null,
-   "alias": [
-    "kit navideño",
-    "promo navideña"
-   ],
-   "destacado": false,
-   "fotos": [
-    "/img/productos/kit-han-skala.webp"
-   ],
-   "perfumado": false,
-   "llavero_regalo": false,
-   "llavero_colores": null,
-   "edicion_limitada": false,
-   "agotado": false,
-   "paso": null,
-   "precio_promo": null,
-   "precio_antes": null,
-   "promo_nombre": "Navidad",
-   "promo_desde": "2026-12-15T03:00:00+00:00",
-   "promo_hasta": "2026-12-24T02:59:59+00:00",
-   "solo_en_promo": true,
-   "incluye": "Shampoo HAN a elección\nCrema Skala 2 en 1 (1 kg) a elección\nScrunchie de satén de regalo",
-   "elecciones": [
-    {
-     "clave": "Shampoo",
-     "titulo": "Elegí tu shampoo HAN",
-     "variantesDe": "shampoo-low-poo-han"
-    },
-    {
-     "clave": "Skala",
-     "titulo": "Elegí tu Skala 2 en 1",
-     "variantesDe": "cremas-skala"
-    }
-   ],
-   "variantes": []
-  },
-  {
-   "id": "kit-el-preferido",
-   "nombre": "Kit El preferido",
-   "nombre_corto": "Kit El preferido",
-   "marca": null,
-   "categoria_id": "promos",
-   "precio": 28000,
-   "tamano": null,
-   "alias": [],
-   "destacado": false,
-   "fotos": [
-    "https://muyuflkkgkndkybratso.supabase.co/storage/v1/object/public/productos/fotos/d4e399c2-5e22-4f56-abd2-98185de2d11f-1000.webp"
-   ],
-   "perfumado": false,
-   "llavero_regalo": false,
-   "llavero_colores": null,
-   "edicion_limitada": false,
-   "agotado": false,
-   "paso": null,
-   "precio_promo": null,
-   "precio_antes": 32000,
-   "promo_nombre": "Black Friday",
-   "promo_desde": "2026-11-24T03:00:00+00:00",
-   "promo_hasta": "2026-11-28T02:59:59+00:00",
-   "solo_en_promo": true,
-   "incluye": "Shampoo HAN a elección\nGel de peinar Supreme Fixer en pote (Bekim)\nCrema Skala 1 kg a elección",
-   "elecciones": [
-    {
-     "clave": "Shampoo",
-     "titulo": "Elegí tu shampoo",
-     "variantesDe": "shampoo-low-poo-han"
-    },
-    {
-     "clave": "Skala",
-     "titulo": "Elegí tu Skala",
-     "variantesDe": "cremas-skala"
-    }
-   ],
-   "variantes": []
-  },
-  {
    "id": "kit-kleno",
    "nombre": "Kit Kleno",
    "nombre_corto": "Kit Kleno",
@@ -582,7 +499,7 @@
      "orden": 2,
      "nombre": "Action Plex",
      "precio": null,
-     "agotado": false,
+     "agotado": true,
      "color_hex": null
     },
     {
@@ -606,7 +523,7 @@
      "orden": 5,
      "nombre": "Prevención Caída",
      "precio": null,
-     "agotado": false,
+     "agotado": true,
      "color_hex": null
     },
     {
@@ -718,7 +635,7 @@
      "orden": 2,
      "nombre": "Organic Treatment Argán",
      "precio": null,
-     "agotado": false,
+     "agotado": true,
      "color_hex": null
     }
    ]
@@ -1462,7 +1379,7 @@
      "orden": 4,
      "nombre": "Colormaster Crema Ácida",
      "precio": null,
-     "agotado": false,
+     "agotado": true,
      "color_hex": null
     },
     {
@@ -1521,7 +1438,7 @@
    "llavero_regalo": false,
    "llavero_colores": null,
    "edicion_limitada": false,
-   "agotado": false,
+   "agotado": true,
    "paso": null,
    "precio_promo": null,
    "precio_antes": null,
@@ -1987,7 +1904,7 @@
      "orden": 2,
      "nombre": "Xêrosa Glamour Chic",
      "precio": null,
-     "agotado": false,
+     "agotado": true,
      "color_hex": null
     },
     {
@@ -2167,7 +2084,7 @@
      "orden": 1,
      "nombre": "Chía",
      "precio": null,
-     "agotado": false,
+     "agotado": true,
      "color_hex": null
     },
     {
@@ -2175,7 +2092,7 @@
      "orden": 3,
      "nombre": "Lino",
      "precio": null,
-     "agotado": false,
+     "agotado": true,
      "color_hex": null
     }
    ]
@@ -2980,7 +2897,7 @@
    "precio_antes": 13000,
    "promo_nombre": "Navidad",
    "promo_desde": "2026-12-15T03:00:00+00:00",
-   "promo_hasta": "2026-12-24T02:59:59+00:00",
+   "promo_hasta": "2027-01-01T02:59:59+00:00",
    "solo_en_promo": false,
    "incluye": null,
    "elecciones": [],
@@ -3668,7 +3585,7 @@
    "precio_antes": null,
    "promo_nombre": "Navidad",
    "promo_desde": "2026-12-15T03:00:00+00:00",
-   "promo_hasta": "2026-12-24T02:59:59+00:00",
+   "promo_hasta": "2027-01-01T02:59:59+00:00",
    "solo_en_promo": false,
    "incluye": null,
    "elecciones": [],

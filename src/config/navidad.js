@@ -2,7 +2,7 @@
 // diciembre (11/12): se compran ahora por WhatsApp, se entregan en una tarjeta de regalo y se canjean en enero
 // 2027. Reemplazan al combo de corte + tratamiento con código (25/11 al 10/12). Todo lo editable está acá:
 // textos, precios, códigos y fechas (no son productos de /admin). Se prende y se apaga sola por fecha, en el
-// navegador, como el Black Friday (config/promo.js), sin deploy: desde el 1/1 no se ve más. Vista previa: ?promo=navidad-preview (el primer día, al
+// navegador, como el Black Friday (config/promo.js), sin deploy. Mar los sacó el 26/12 (iban a durar hasta el 31/12). Vista previa: ?promo=navidad-preview (el primer día, al
 // mediodía), ?promo=AAAA-MM-DD (ese día) y ?promo=off (vuelve a hoy). Fechas con la zona de Argentina (-03:00).
 // En el inicio, primer bloque de la «Edición Navidad» (EDICION_NAVIDAD, abajo); arriba de /servicios, solos.
 // En los textos: {nombre}, {detalle} (en minúscula), {precio} ("$69.000") y {codigo} de cada voucher; {desde} = el
@@ -10,7 +10,7 @@
 // secas (parece más caro), siempre con ozono o infrarrojo.
 export const NAVIDAD = {
   desde: '2026-12-11T00:00:00-03:00',
-  hasta: '2026-12-31T23:59:59-03:00',
+  hasta: '2026-12-26T00:00:00-03:00', // Mar los sacó el 26/12
 
   titulo: 'Vouchers de regalo', // la última palabra va en cursiva dorada
   bajada: '¡Regalá para estas fiestas y usalo en todo enero!', // textos del flyer de Mar, tal cual
@@ -79,7 +79,8 @@ export const DECORACION_NAVIDAD = {
   logo: '/img/marca/logo-navidad.webp', // mismo encuadre que /img/marca/LOGO.webp
 };
 
-// "Promos navideñas" de productos (Mar, 10/12; hoy del lunes 15/12 0:00 al martes 23/12 23:59). Las FECHAS salen de
+// "Promos navideñas" de productos (Mar, 10/12; desde el 15/12 0:00. Las 3 Box y el Kit de
+// Satén terminaron el 23/12; las otras 3, hasta el 31/12 23:59: Mar, 26/12). Las FECHAS salen de
 // un solo lugar: la «Promoción» de cada producto en Supabase (/admin). La sección del inicio (dentro de la «Edición
 // Navidad», debajo de los vouchers) y el mensaje de la barra de anuncio duran el rango más amplio de los productos de
 // esta lista que estén activos (lib/promo.js → rangoDePromos): si Mar cambia una fecha desde /admin, se adaptan
@@ -105,17 +106,17 @@ export const PROMOS_NAVIDAD = {
     'spray-revitalizante', // Day After de Cantú · antes $25.000 → $10.000
     'kit-han-skala', // Shampoo HAN + Skala + scrunchie de regalo · $21.000
   ],
-  // Barra de anuncio: rota con los mensajes de los vouchers. En mobile, partido en dos. {hasta}: el último día del
-  // rango ("23/12"); si alguna promo no tiene último día, se saca " · hasta el {hasta}".
-  anuncio: '🎁 Box navideñas en caja lista para regalar · hasta el {hasta}',
-  anuncioMobile: ['🎁 Box navideñas en caja lista para regalar', '🎁 Box navideñas · hasta el {hasta}'],
+  // Barra de anuncio (con otras promos, rotan). No nombra las Box: terminaron el 23/12. {hasta}: el último día del
+  // rango ("31/12"); si alguna promo no tiene último día, se saca " · hasta el {hasta}".
+  anuncio: '🎁 Promos navideñas · hasta el {hasta}',
+  anuncioMobile: ['🎁 Promos navideñas · hasta el {hasta}'],
 };
 
 /** Ids de los productos de las Promos navideñas (las Box y las otras): de sus fechas sale el rango. */
 export const idsPromosNavidad = () => [...PROMOS_NAVIDAD.destacados.map((d) => d.id), ...PROMOS_NAVIDAD.orden];
 
 const diaMes = new Intl.DateTimeFormat('es-AR', { day: '2-digit', month: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' });
-/** Reemplaza {hasta} por el último día ("23/12", hora argentina); sin último día, saca " · hasta el {hasta}". */
+/** Reemplaza {hasta} por el último día ("31/12", hora argentina); sin último día, saca " · hasta el {hasta}". */
 export const textoPromosNavidad = (plantilla, hasta) =>
   hasta ? plantilla.replaceAll('{hasta}', diaMes.format(new Date(hasta))) : plantilla.replace(/\s*·?\s*hasta el \{hasta\}/g, '');
 

@@ -14,15 +14,15 @@ const EASE = [0.22, 1, 0.36, 1];
 
 /**
  * Mensajes de las promos en curso ({ anuncios, anunciosMobile }) o null: Black Friday, Especial de Navidad y Promos
- * navideñas (las Box; `promosNavidad`: el rango de las fechas de sus productos en Supabase, o null). Las que
+ * navideñas (`promosNavidad`: el rango de las fechas de sus productos en Supabase, o null). Las que
  * conviven rotan, en ese orden.
  */
 function especialesDe(campana, navidad, promosNavidad) {
-  const box = (x) => textoPromosNavidad(x, promosNavidad.hasta);
+  const conFecha = (x) => textoPromosNavidad(x, promosNavidad.hasta);
   const lista = [
     campana && { anuncio: CAMPANA.anuncio, anuncioMobile: CAMPANA.anuncioMobile },
     navidad && { anuncio: textoNavidad(NAVIDAD.anuncio), anuncioMobile: NAVIDAD.anuncioMobile.map((x) => textoNavidad(x)) },
-    promosNavidad?.activa && { anuncio: box(PROMOS_NAVIDAD.anuncio), anuncioMobile: PROMOS_NAVIDAD.anuncioMobile.map(box) },
+    promosNavidad?.activa && { anuncio: conFecha(PROMOS_NAVIDAD.anuncio), anuncioMobile: PROMOS_NAVIDAD.anuncioMobile.map(conFecha) },
   ].filter(Boolean);
   if (!lista.length) return null;
   return { anuncios: lista.map((e) => e.anuncio), anunciosMobile: lista.flatMap((e) => e.anuncioMobile) };

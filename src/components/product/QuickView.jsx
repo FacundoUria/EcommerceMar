@@ -168,7 +168,7 @@ function Panel({ producto, variante: varianteInicial, onClose }) {
             </div>
           )}
 
-          {producto.elecciones ? (
+          {producto.elecciones && !producto.sinStock ? (
             // Kit con cosas para elegir: se eligen en su página
             <Link to={`/producto/${producto.id}`} onClick={onClose} className="btn btn-primario px-4">
               Elegir opciones

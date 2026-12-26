@@ -199,7 +199,12 @@ function Oferta({ producto, nivel = 3 }) {
         </Titulo>
         {producto.incluye && <p className="line-clamp-3 text-sm leading-snug text-texto-suave">{producto.incluye.join(' + ')}</p>}
         <Precio as="p" valor={producto.precio} desde={producto.desde} antes={producto.precioAntes} className="mt-auto pt-2 text-2xl text-tinta" />
-        {elegir ? (
+        {producto.sinStock && <p className="text-sm font-bold tracking-wide text-red-800 uppercase">Sin stock</p>}
+        {producto.sinStock ? (
+          <Link to={url} className="btn btn-borde mt-2 w-full py-3 text-[15px]">
+            <Roll>Ver más</Roll>
+          </Link>
+        ) : elegir ? (
           <Link to={url} className="btn btn-primario mt-2 w-full py-3 text-[15px]">
             <Roll>Elegir</Roll>
           </Link>

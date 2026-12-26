@@ -534,18 +534,24 @@ Confirmar:
    tiene último día: desde el 1/1 queda en la sección «Promos» del inicio. Si no, que le ponga último día en
    «Promoción» (o lo oculte) desde /admin.
 
-## 17. Fin de año (26/12)
+## 17. Fin de año y enero (26/12)
 
-Hecho: vouchers de regalo afuera; Cepillo viral doble, Day After y Shampoo HAN + Skala extendidos hasta el
-31/12 23:59 con los mismos precios; el regalo del Óleo sigue igual (hasta el 31/12).
+**Hasta el 31/12 23:59** el inicio muestra el **Especial Fiestas** (antes «Edición Navidad») con las 4 **Promos de
+fin de año**, a los mismos precios: Cepillo viral doble, Day After de Cantú, Shampoo HAN + Skala (se había ocultado
+por error, ya está de nuevo) y Kit de Satén. El regalo del Óleo y la decoración siguen igual. Afuera: vouchers de
+regalo, Box y Calendario de Adviento (oculto).
+
+**Del 1/1 al 31/1/2027**, solo: **Descuentos de verano** (inicio, arriba de /servicios y barra de anuncio).
+
+| Descuento | Qué trae | Precio | Código |
+|---|---|---|---|
+| Corte + tratamiento | Corte, tratamiento, finalización y secado | $ 50.000 (antes $ 65.000) | CORTE VERANO |
+| Tratamientos profundos | A elección: Infrarrojo + Células Madres u Ozonoterapia | $ 55.000 (antes $ 70.000) | TRATAMIENTO VERANO |
 
 Confirmar:
 
-1. **Shampoo HAN + Skala** (`kit-han-skala`): quedó **oculto** desde /admin el 26/12 a las 11:08. ¿Fue a
-   propósito? Mientras esté oculto no se ve, aunque la promo siga hasta el 31/12. En el mismo momento se ocultó
-   el Kit El preferido (Black Friday), que ya estaba fuera de fecha: en la tienda no cambia nada.
-2. **Kit de Satén**: terminó el 23/12. ¿Se extiende, vuelve con otra fecha o queda apagado?
-3. **Calendario de Adviento después de Navidad**: está «Sin stock» y sigue a la vista con el precio de
-   lanzamiento, sin último día. Desde el 1/1 pasa a la sección «Promos» del inicio. ¿Se oculta?
-4. **Vouchers de descuento de enero**: ¿qué descuento, en qué servicios o productos, desde y hasta cuándo, con
-   qué código y cómo se usan?
+1. **¿Cuál era la promo «gel y Skala»?** Mar la nombró, pero no está en el flyer. ¿Es el Kit El preferido
+   (shampoo HAN + Supreme Fixer + Skala, $ 28.000) o una nueva? ¿Qué trae, cuánto sale y hasta cuándo va?
+2. **Kit El preferido** (`kit-el-preferido`): oculto y con las fechas del Black Friday. ¿Vuelve? ¿Con qué precio y
+   fechas?
+3. **Las 3 Box**: terminaron el 23/12 y están apagadas. ¿Vuelven o quedan así?

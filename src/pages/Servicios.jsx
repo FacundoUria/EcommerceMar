@@ -16,15 +16,18 @@ import { useTarjeta3D } from '../hooks/useTarjeta3D.jsx';
 import { m } from 'motion/react';
 import Roll from '../components/ui/Roll.jsx';
 import { lazy, Suspense } from 'react';
-import { useNavidadActiva } from '../hooks/useCampana.js';
+import { useNavidadActiva, useVeranoActivo } from '../hooks/useCampana.js';
 
 // Especial de Navidad (config/navidad.js): arriba de todo mientras dura; chunk aparte (el mismo del inicio)
 const EspecialNavidad = lazy(() => import('../components/promo/EspecialNavidad.jsx'));
+// Descuentos de verano (config/verano.js): igual, en enero
+const DescuentosVerano = lazy(() => import('../components/promo/DescuentosVerano.jsx'));
 
 export default function Servicios() {
   usePageTitle('Servicios');
   const { data: grupos, loading } = useServiceGroups();
   const navidad = useNavidadActiva();
+  const verano = useVeranoActivo();
 
   return (
     <div className="contenedor pt-4 pb-10">
@@ -39,6 +42,11 @@ export default function Servicios() {
       {navidad && (
         <Suspense fallback={null}>
           <EspecialNavidad />
+        </Suspense>
+      )}
+      {verano && (
+        <Suspense fallback={null}>
+          <DescuentosVerano />
         </Suspense>
       )}
 

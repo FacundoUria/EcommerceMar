@@ -1,4 +1,4 @@
-// Sección de promos del inicio (Black Friday, Promos navideñas): las ofertas vigentes en cards grandes, con el
+// Sección de promos del inicio (Black Friday, Promos de fin de año): las ofertas vigentes en cards grandes, con el
 // precio tachado y el nuevo, "Termina en X días" y el botón para agregar (o elegir, si es un kit con opciones o
 // tiene variantes). Con `destacados` (las Box navideñas) van primero en cards más grandes, con lo que traen y el
 // «Valor por separado»: mobile en un carrusel, desde 768 px en tres columnas.
@@ -24,9 +24,9 @@ import { valorPorSeparado } from '../lib/kits.js';
 import { terminaEn } from '../lib/promo.js';
 
 /**
- * `sinFondo`: va junto con la Edición Navidad, que comparte el fondo (lo pone Home.jsx).
- * `anidada`: es un bloque de la Edición Navidad (Promos navideñas): sin fondo, título h3 más chico (debajo del
- * «Edición Navidad» de la sección) y menos aire abajo.
+ * `sinFondo`: va junto con el Especial Fiestas, que comparte el fondo (lo pone Home.jsx).
+ * `anidada`: es un bloque del Especial Fiestas (Promos de fin de año): sin fondo, título h3 más chico (debajo del
+ * «Especial Fiestas» de la sección) y menos aire abajo.
  * `destacados`: [{ id, bajada }] van primero, en cards grandes (las Box navideñas); `orden`: ids de las otras en
  * el orden en que van (las que no están, al final).
  */

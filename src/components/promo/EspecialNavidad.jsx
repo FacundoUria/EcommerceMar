@@ -1,12 +1,12 @@
-// Lo navideño de la tienda. Inicio: la «Edición Navidad» (`EdicionNavidad`, id="navidad"), UNA sección con todo, en
+// Lo navideño de la tienda. Inicio: el «Especial Fiestas» (`EdicionNavidad`, id="navidad"), UNA sección con todo, en
 // este orden: los VOUCHERS DE REGALO (servicios; se compran por WhatsApp, no van al carrito ni a envíos; se canjean en
-// enero), las Promos navideñas con las Box (PromoInicio, que arma Home.jsx: es otro chunk), los productos destacados
+// enero), las Promos de fin de año con las Box (PromoInicio, que arma Home.jsx: es otro chunk), los productos destacados
 // (Calendario de Adviento) y el regalo con la compra (config/regalo.js). Cada bloque respeta sus fechas; Home.jsx
 // decide cuáles van y si va la sección. /servicios: los vouchers solos (default). Chunk aparte: las dos páginas lo
 // piden solo mientras hay algo navideño (el resto del año no se baja).
 // Textos, precios, códigos y fechas: src/config/navidad.js.
-import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { useRef, useState } from 'react';
+import { Link } from 'react-router';
 import Icon from '../ui/Icon.jsx';
 import FotoProducto from '../product/FotoProducto.jsx';
 import CartelPromo from '../product/CartelPromo.jsx';
@@ -17,17 +17,17 @@ import Precio from '../ui/Precio.jsx';
 import Roll from '../ui/Roll.jsx';
 import Destellos, { ConDestellos, Estrella } from '../marca/Destellos.jsx';
 import { BotonLoQuiero, Gratis } from '../cart/Regalo.jsx';
-import FlyerVouchers from './FlyerVouchers.jsx';
+import CardCodigo from './CardCodigo.jsx';
+import Flyer from './Flyer.jsx';
 import { EDICION_NAVIDAD, NAVIDAD, textoNavidad } from '../../config/navidad.js';
 import { REGALO } from '../../config/regalo.js';
 import { whatsappCon } from '../../config/negocio.js';
-import { copiarTexto } from '../../lib/copiar.js';
 import { textoRegalo } from '../../lib/regalo.js';
 import { explotarDestellos } from '../../lib/destellos.js';
 import { colorDe } from '../../lib/colores.js';
-import { formatPrecio, imgSm } from '../../lib/format.js';
+import { imgSm } from '../../lib/format.js';
 import { fuenteImagen } from '../../lib/imagenes.js';
-import { scrollAElemento } from '../../lib/smooth.js';
+import { useIrAlAncla } from '../../hooks/useIrAlAncla.js';
 import { useProducts, useRegalo } from '../../hooks/useCatalog.js';
 import { useCartAcciones } from '../../context/CartContext.jsx';
 import { useUIAcciones } from '../../context/UIContext.jsx';
@@ -46,7 +46,7 @@ const DESTELLOS_FONDO = [
  * id="vouchers": el ancla de siempre.
  */
 export default function EspecialNavidad() {
-  useIrAlAncla();
+  useIrAlAncla('navidad vouchers');
   return (
     <section id="vouchers" aria-labelledby="vouchers-titulo" className="relative isolate mt-6 scroll-mt-16 md:mt-8 md:scroll-mt-20">
       <Vouchers conFoto />
@@ -55,15 +55,15 @@ export default function EspecialNavidad() {
 }
 
 /**
- * Inicio: la «Edición Navidad» (id="navidad"; la mini Mar con gorro del hero baja hasta acá). Encabezado general con
+ * Inicio: el «Especial Fiestas» (id="navidad"; la mini Mar con gorro del hero baja hasta acá). Encabezado general con
  * la mini Mar y, debajo, cada bloque con lo suyo: `vouchers` (vigentes, con su subtítulo; id="vouchers", el ancla
- * vieja), `promos` (las Promos navideñas ya armadas por Home.jsx, o null) y el Calendario + el regalo (TiendaNavidad,
+ * vieja), `promos` (las Promos de fin de año ya armadas por Home.jsx, o null) y el Calendario + el regalo (TiendaNavidad,
  * que se fija solo si van). `sinFondo`: comparte el fondo con otras promos de arriba (lo pone Home.jsx).
  * scroll-mt: el header fijo y la guirnalda no tapan el título al llegar.
  */
 export function EdicionNavidad({ vouchers = false, promos = null, sinFondo = false }) {
   const [titulo, ultima] = partirTitulo(EDICION_NAVIDAD.titulo);
-  useIrAlAncla();
+  useIrAlAncla('navidad vouchers');
   return (
     <section
       id="navidad"
@@ -91,21 +91,8 @@ export function EdicionNavidad({ vouchers = false, promos = null, sinFondo = fal
 }
 
 /**
- * Con #navidad o #vouchers en la URL (un link compartido), va hasta ahí cuando la sección ya está: llega en un chunk
- * aparte, después de que el navegador buscó el ancla.
- */
-function useIrAlAncla() {
-  const { hash } = useLocation();
-  useEffect(() => {
-    if (hash !== '#navidad' && hash !== '#vouchers') return undefined;
-    const id = requestAnimationFrame(() => scrollAElemento(document.getElementById(hash.slice(1)), { inmediato: true }));
-    return () => cancelAnimationFrame(id);
-  }, [hash]);
-}
-
-/**
  * Los vouchers de regalo: subtítulo, la frase del flyer, el aviso de enero, «Ver flyer», una card por voucher y la
- * aclaración de la tarjeta de regalo. `nivel`: el del subtítulo (2 en /servicios, 3 adentro de la Edición Navidad);
+ * aclaración de la tarjeta de regalo. `nivel`: el del subtítulo (2 en /servicios, 3 adentro de el Especial Fiestas);
  * `conFoto`: la mini Mar con gorro al lado (en el inicio va en el encabezado general).
  */
 function Vouchers({ nivel = 2, conFoto = false }) {
@@ -147,7 +134,14 @@ function Vouchers({ nivel = 2, conFoto = false }) {
       <ul className="mt-7 grid gap-4 md:mt-9 md:grid-cols-2 md:gap-6">
         {NAVIDAD.vouchers.map((v, i) => (
           <Reveal as="li" key={v.id} delay={cascada(i)} className="min-w-0">
-            <Voucher voucher={v} nivel={nivel + 1} />
+            <CardCodigo
+              item={v}
+              nivel={nivel + 1}
+              adornos={ADORNOS_VOUCHER}
+              href={whatsappCon(textoNavidad(NAVIDAD.mensaje, v))}
+              boton="Comprar voucher 🎁"
+              etiqueta={`Comprar el ${v.nombre} por WhatsApp`}
+            />
           </Reveal>
         ))}
       </ul>
@@ -157,7 +151,7 @@ function Vouchers({ nivel = 2, conFoto = false }) {
         <Icon name="regalo" size={18} strokeWidth={1.8} className="mt-px shrink-0 text-dorado" />
         {NAVIDAD.tarjeta}
       </p>
-      <FlyerVouchers abierto={flyer} onClose={() => setFlyer(false)} />
+      <Flyer abierto={flyer} onClose={() => setFlyer(false)} src={NAVIDAD.flyer} alt={NAVIDAD.flyerAlt} etiqueta="Flyer de los vouchers de regalo" />
     </>
   );
 }
@@ -203,7 +197,8 @@ function TiendaNavidad() {
         </Reveal>
       ))}
       {regalo && (
-        <Reveal delay={cascada(destacados.length)} className="min-w-0">
+        // Sin destacados al lado, en desktop no se estira a todo el ancho
+        <Reveal delay={cascada(destacados.length)} className={`min-w-0 ${destacados.length ? '' : 'lg:mx-auto lg:w-full lg:max-w-xl'}`}>
           <CardRegalo regalo={regalo} />
         </Reveal>
       )}
@@ -326,77 +321,6 @@ const partirTitulo = (t) => {
 };
 
 
-/**
- * Una card por voucher, como las del flyer de Mar: marco dorado fino, acebo en dos esquinas, el nombre en bordó, qué
- * trae, "Antes" tachado y el precio en una cinta dorada. Abajo el código (VERANO) y «Comprar voucher 🎁» → WhatsApp
- * con el mensaje armado (config/navidad.js). No pasa por el carrito ni por envíos.
- */
-function Voucher({ voucher, nivel = 3 }) {
-  const Titulo = `h${nivel}`;
-  const [copiado, setCopiado] = useState(null); // null | 'ok' | 'error'
-  const copiar = async () => {
-    setCopiado((await copiarTexto(voucher.codigo)) ? 'ok' : 'error');
-    setTimeout(() => setCopiado(null), 2500);
-  };
-  return (
-    <article className="card relative flex h-full flex-col items-center overflow-hidden rounded-3xl px-5 pt-8 pb-5 text-center md:px-8 md:pt-10 md:pb-7">
-      {/* Toque del flyer: filete dorado por dentro y acebo arriba a la izquierda y abajo a la derecha */}
-      <span aria-hidden="true" className="pointer-events-none absolute inset-2 rounded-[1.1rem] border border-dorado/30" />
-      <Acebo className="absolute top-0.5 left-0.5 w-12 md:w-16" />
-      <Acebo className="absolute right-0.5 bottom-0.5 w-12 rotate-180 md:w-16" />
-      <span aria-hidden="true" className="absolute top-4 right-5 flex items-start gap-1 text-dorado">
-        <Estrella className="size-2.5 opacity-60" />
-        <Estrella className="size-4" />
-      </span>
-
-      <Titulo className="px-6 font-serif text-2xl leading-tight tracking-wide text-balance text-bordo uppercase md:text-[1.75rem]">{voucher.nombre}</Titulo>
-      {/* "c/ células" no se separa en dos renglones */}
-      <p className="mt-2 max-w-xs text-[17px] leading-snug text-balance text-tinta md:max-w-md">{voucher.detalle.replaceAll('c/ ', 'c/\u00a0')}</p>
-
-      {/* Precio, código y botón abajo de todo: en desktop las dos cards los tienen a la misma altura */}
-      <p className="precio mt-auto pt-4 text-[15px] text-texto-suave">
-        Antes <s className="decoration-[1.5px]">{formatPrecio(voucher.antes)}</s>
-      </p>
-      <span className="cinta-precio mt-1.5 px-10 py-1.5 md:px-12">
-        <Precio valor={voucher.precio} className="text-3xl text-bordo md:text-4xl" />
-      </span>
-
-      {/* El código va en el mensaje de WhatsApp; acá, a la vista y para copiar */}
-      <div className="mt-5 flex w-full max-w-sm items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-dorado/45 bg-arena px-4 py-2.5 text-left">
-        <p className="min-w-0">
-          <span className="block text-[11px] font-bold tracking-[0.18em] text-dorado uppercase">Código</span>
-          <span className="block text-xl leading-tight font-extrabold tracking-[0.08em] break-all text-bordo">{voucher.codigo}</span>
-        </p>
-        <button
-          type="button"
-          onClick={copiar}
-          aria-label={`Copiar código ${voucher.codigo}`}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-verde/30 bg-crema-card px-3 py-1.5 text-sm font-semibold text-verde transition hover:bg-salvia active:scale-95"
-        >
-          <Icon name={copiado === 'ok' ? 'check' : 'copiar'} size={16} strokeWidth={2} />
-          {copiado === 'ok' ? '¡Copiado!' : copiado === 'error' ? 'No se pudo' : 'Copiar'}
-        </button>
-        <span role="status" className="sr-only">
-          {copiado === 'ok' ? `Código ${voucher.codigo} copiado` : ''}
-        </span>
-      </div>
-
-      <a
-        href={whatsappCon(textoNavidad(NAVIDAD.mensaje, voucher))}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Comprar el ${voucher.nombre} por WhatsApp`}
-        data-evitar-mini-mar // la mini Mar (desktop) no tapa el botón
-        className="btn btn-primario btn-bordo mt-5 w-full max-w-sm py-3.5 text-base"
-      >
-        <Roll>
-          <Icon name="whatsapp" size={18} /> Comprar voucher 🎁
-        </Roll>
-      </a>
-    </article>
-  );
-}
-
 /** Ramita de acebo (dos hojas verdes y tres frutos rojos), como las del flyer. SVG en línea, decorativa. */
 function Acebo({ className = '' }) {
   return (
@@ -419,3 +343,15 @@ function Acebo({ className = '' }) {
     </svg>
   );
 }
+
+// Esquinas de las cards de los vouchers: acebo y dos estrellitas, como en el flyer
+const ADORNOS_VOUCHER = (
+  <>
+    <Acebo className="absolute top-0.5 left-0.5 w-12 md:w-16" />
+    <Acebo className="absolute right-0.5 bottom-0.5 w-12 rotate-180 md:w-16" />
+    <span aria-hidden="true" className="absolute top-4 right-5 flex items-start gap-1 text-dorado">
+      <Estrella className="size-2.5 opacity-60" />
+      <Estrella className="size-4" />
+    </span>
+  </>
+);

@@ -188,6 +188,49 @@
    "variantes": []
   },
   {
+   "id": "kit-han-skala",
+   "nombre": "Shampoo HAN + Skala + scrunchie de regalo",
+   "nombre_corto": "Shampoo HAN + Skala + scrunchie",
+   "marca": null,
+   "categoria_id": "promos",
+   "precio": 21000,
+   "tamano": null,
+   "alias": [
+    "kit navideño",
+    "promo navideña"
+   ],
+   "destacado": false,
+   "fotos": [
+    "/img/productos/kit-han-skala.webp"
+   ],
+   "perfumado": false,
+   "llavero_regalo": false,
+   "llavero_colores": null,
+   "edicion_limitada": false,
+   "agotado": false,
+   "paso": null,
+   "precio_promo": null,
+   "precio_antes": null,
+   "promo_nombre": "Navidad",
+   "promo_desde": "2026-12-15T03:00:00+00:00",
+   "promo_hasta": "2027-01-01T02:59:59+00:00",
+   "solo_en_promo": true,
+   "incluye": "Shampoo HAN a elección\nCrema Skala 2 en 1 (1 kg) a elección\nScrunchie de satén de regalo",
+   "elecciones": [
+    {
+     "clave": "Shampoo",
+     "titulo": "Elegí tu shampoo HAN",
+     "variantesDe": "shampoo-low-poo-han"
+    },
+    {
+     "clave": "Skala",
+     "titulo": "Elegí tu Skala 2 en 1",
+     "variantesDe": "cremas-skala"
+    }
+   ],
+   "variantes": []
+  },
+  {
    "id": "kit-kleno",
    "nombre": "Kit Kleno",
    "nombre_corto": "Kit Kleno",
@@ -242,7 +285,7 @@
    "precio_antes": null,
    "promo_nombre": "Navidad",
    "promo_desde": "2026-12-15T03:00:00+00:00",
-   "promo_hasta": "2026-12-24T02:59:59+00:00",
+   "promo_hasta": "2027-01-01T02:59:59+00:00",
    "solo_en_promo": true,
    "incluye": "Cofia de satén\nFunda de almohada de satén\nScrunchie de satén",
    "elecciones": [],
@@ -4470,38 +4513,6 @@
    "precio_antes": null,
    "promo_nombre": null,
    "promo_desde": null,
-   "promo_hasta": null,
-   "solo_en_promo": false,
-   "incluye": null,
-   "elecciones": [],
-   "variantes": []
-  },
-  {
-   "id": "calendario-de-adviento",
-   "nombre": "Calendario de Adviento Dream Hair",
-   "nombre_corto": "Calendario de Adviento",
-   "marca": "Dream Hair",
-   "categoria_id": "promos",
-   "precio": 49000,
-   "tamano": null,
-   "alias": [
-    "regalo de navidad",
-    "caja de sorpresas"
-   ],
-   "destacado": false,
-   "fotos": [
-    "https://muyuflkkgkndkybratso.supabase.co/storage/v1/object/public/productos/fotos/bf27fc5b-520a-4d55-88e0-48ea1cdba7fc-965.webp"
-   ],
-   "perfumado": false,
-   "llavero_regalo": false,
-   "llavero_colores": null,
-   "edicion_limitada": true,
-   "agotado": true,
-   "paso": null,
-   "precio_promo": null,
-   "precio_antes": 65000,
-   "promo_nombre": "Lanzamiento",
-   "promo_desde": "2026-12-04T03:00:00+00:00",
    "promo_hasta": null,
    "solo_en_promo": false,
    "incluye": null,

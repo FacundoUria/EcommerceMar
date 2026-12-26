@@ -4,7 +4,7 @@
 // textos, precios, códigos y fechas (no son productos de /admin). Se prende y se apaga sola por fecha, en el
 // navegador, como el Black Friday (config/promo.js), sin deploy. Mar los sacó el 26/12 (iban a durar hasta el 31/12). Vista previa: ?promo=navidad-preview (el primer día, al
 // mediodía), ?promo=AAAA-MM-DD (ese día) y ?promo=off (vuelve a hoy). Fechas con la zona de Argentina (-03:00).
-// En el inicio, primer bloque de la «Edición Navidad» (EDICION_NAVIDAD, abajo); arriba de /servicios, solos.
+// En el inicio, primer bloque del «Especial Fiestas» (EDICION_NAVIDAD, abajo); arriba de /servicios, solos.
 // En los textos: {nombre}, {detalle} (en minúscula), {precio} ("$69.000") y {codigo} de cada voucher; {desde} = el
 // precio más bajo. Ojo (Mar, 26/11): su "corte + tratamiento" común vale $63.000: NUNCA "corte + tratamiento" a
 // secas (parece más caro), siempre con ozono o infrarrojo.
@@ -53,8 +53,9 @@ export const NAVIDAD = {
   anuncioMobile: ['🎁 Vouchers de regalo desde {desde}', '🎁 Regalá ahora y usalo en todo enero'],
 };
 
-// «Edición Navidad» del inicio (Mar, 11/12): UNA sección (id="navidad", entre el hero y las categorías) que junta
-// todo lo navideño, en este orden: los vouchers de regalo (NAVIDAD), las Promos navideñas con las Box (PROMOS_NAVIDAD:
+// «Especial Fiestas» del inicio (Mar, 11/12; hasta el 26/12 se llamó «Edición Navidad»): UNA sección (id="navidad",
+// entre el hero y las categorías) que junta
+// todo lo navideño, en este orden: los vouchers de regalo (NAVIDAD), las Promos de fin de año con las Box (PROMOS_NAVIDAD:
 // fechas de Supabase), los productos destacados (Calendario de Adviento) y el regalo con la compra (config/regalo.js:
 // fechas de /admin). Cada bloque respeta sus propias fechas; estas son las de la sección entera: fuera de ellas no se
 // ve ninguno (el Calendario no tiene último día). Sin ningún bloque vigente, la sección no se dibuja. La mini Mar con
@@ -62,11 +63,11 @@ export const NAVIDAD = {
 export const EDICION_NAVIDAD = {
   desde: '2026-12-01T00:00:00-03:00',
   hasta: '2026-12-31T23:59:59-03:00',
-  titulo: 'Edición Navidad', // la última palabra va en cursiva dorada
-  boton: 'Edición Navidad 🎄', // píldora de la mini Mar del hero
+  titulo: 'Especial Fiestas', // la última palabra va en cursiva dorada
+  boton: 'Especial Fiestas 🎉', // píldora de la mini Mar del hero
   // Productos de la tienda destacados (después de los vouchers y las promos), por id, con una bajada corta. Si Mar lo
   // oculta o lo borra, no se ve. Mientras está la sección no se repiten en las promos. Al lado va el regalo con la
-  // compra, si está activo.
+  // compra, si está activo. El Calendario está oculto desde el 26/12 (Mar): no se ve.
   destacados: [{ id: 'calendario-de-adviento', bajada: '¡12 sorpresas para abrir hasta Navidad!' }],
 };
 
@@ -79,18 +80,18 @@ export const DECORACION_NAVIDAD = {
   logo: '/img/marca/logo-navidad.webp', // mismo encuadre que /img/marca/LOGO.webp
 };
 
-// "Promos navideñas" de productos (Mar, 10/12; desde el 15/12 0:00. Las 3 Box y el Kit de
-// Satén terminaron el 23/12; las otras 3, hasta el 31/12 23:59: Mar, 26/12). Las FECHAS salen de
-// un solo lugar: la «Promoción» de cada producto en Supabase (/admin). La sección del inicio (dentro de la «Edición
-// Navidad», debajo de los vouchers) y el mensaje de la barra de anuncio duran el rango más amplio de los productos de
+// "Promos de fin de año" de productos (Mar, 10/12; hasta el 26/12, "Promos navideñas"). Desde el 15/12 0:00: las 3
+// Box terminaron el 23/12; las otras 4, hasta el 31/12 23:59 (Mar, 26/12). Las FECHAS salen de
+// un solo lugar: la «Promoción» de cada producto en Supabase (/admin). La sección del inicio (dentro del «Especial
+// Fiestas», debajo de los vouchers) y el mensaje de la barra de anuncio duran el rango más amplio de los productos de
 // esta lista que estén activos (lib/promo.js → rangoDePromos): si Mar cambia una fecha desde /admin, se adaptan
 // solos. Acá solo va qué productos son, en qué orden y los textos. Vista previa: ?promo=2026-12-15 (o cualquier
 // fecha AAAA-MM-DD, al mediodía). Ojo: si Mar reusa uno de estos productos para otra promo, sacarlo de la lista: si
-// no, el rango se estira hasta esa otra promo. El Kit de Satén (`kit-antifrizz`, que Mar repite seguido) ya no está:
-// terminó Navidad y queda libre para sus próximas promos.
+// no, el rango se estira hasta esa otra promo. Ojo en enero con el Kit de Satén
+// (`kit-antifrizz`), que Mar repite seguido.
 const EN_CAJA = '¡En caja lista para regalar o regalarte!'; // texto del flyer de Mar
 export const PROMOS_NAVIDAD = {
-  titulo: 'Promos navideñas', // la última palabra va en cursiva dorada
+  titulo: 'Promos de fin de año', // lo que sigue a la primera palabra va en cursiva dorada
   // Box destacadas: cards grandes arriba de las otras promos, en este orden, con una bajada corta. Si Mar oculta
   // una, no se ve.
   destacados: [
@@ -105,14 +106,15 @@ export const PROMOS_NAVIDAD = {
     'cepillo-viral-doble', // Cepillo viral doble · antes $13.000 → $10.000
     'spray-revitalizante', // Day After de Cantú · antes $25.000 → $10.000
     'kit-han-skala', // Shampoo HAN + Skala + scrunchie de regalo · $21.000
+    'kit-antifrizz', // Kit de Satén · $16.000
   ],
   // Barra de anuncio (con otras promos, rotan). No nombra las Box: terminaron el 23/12. {hasta}: el último día del
   // rango ("31/12"); si alguna promo no tiene último día, se saca " · hasta el {hasta}".
-  anuncio: '🎁 Promos navideñas · hasta el {hasta}',
-  anuncioMobile: ['🎁 Promos navideñas · hasta el {hasta}'],
+  anuncio: '🎁 Promos de fin de año · hasta el {hasta}',
+  anuncioMobile: ['🎁 Promos de fin de año · hasta el {hasta}'],
 };
 
-/** Ids de los productos de las Promos navideñas (las Box y las otras): de sus fechas sale el rango. */
+/** Ids de los productos de las Promos de fin de año (las Box y las otras): de sus fechas sale el rango. */
 export const idsPromosNavidad = () => [...PROMOS_NAVIDAD.destacados.map((d) => d.id), ...PROMOS_NAVIDAD.orden];
 
 const diaMes = new Intl.DateTimeFormat('es-AR', { day: '2-digit', month: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' });
@@ -121,7 +123,7 @@ export const textoPromosNavidad = (plantilla, hasta) =>
   hasta ? plantilla.replaceAll('{hasta}', diaMes.format(new Date(hasta))) : plantilla.replace(/\s*·?\s*hasta el \{hasta\}/g, '');
 
 /** "$69.000" (así lo escribe Mar en los textos; en la página los precios van con formatPrecio). */
-const precioTexto = (n) => `$${new Intl.NumberFormat('es-AR').format(n)}`;
+export const precioTexto = (n) => `$${new Intl.NumberFormat('es-AR').format(n)}`;
 const minuscula = (t = '') => t.charAt(0).toLowerCase() + t.slice(1);
 
 /** Reemplaza {nombre}, {detalle} (en minúscula), {precio} y {codigo} del voucher, y {desde} (el más barato). */

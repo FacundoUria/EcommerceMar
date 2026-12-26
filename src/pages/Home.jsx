@@ -25,7 +25,7 @@ import Rulos from '../components/marca/Rulos.jsx';
 import AdornoTitulo from '../components/marca/AdornoTitulo.jsx';
 import { DEMORA_INTRO } from '../components/marca/IntroMarca.jsx';
 import { campanaActiva } from '../lib/promo.js';
-import { useEdicionNavidad, useNavidadActiva } from '../hooks/useCampana.js';
+import { useEdicionNavidad, useNavidadActiva, useVeranoActivo } from '../hooks/useCampana.js';
 import { scrollAElemento } from '../lib/smooth.js';
 import { CAMPANA } from '../config/promo.js';
 import { EDICION_NAVIDAD, NAVIDAD, PROMOS_NAVIDAD } from '../config/navidad.js';
@@ -61,13 +61,15 @@ function useResto() {
 // Promos vigentes (Black Friday): sección entre el hero y las categorías, en un chunk que se pide solo si hay
 // alguna. El resto del año no se dibuja ni se baja nada.
 const PromoInicio = lazy(() => import('./PromoInicio.jsx'));
-// Edición Navidad (config/navidad.js: vouchers, Promos navideñas, Calendario y regalo en UNA sección): mismo lugar,
+// Especial Fiestas (config/navidad.js: vouchers, Promos de fin de año, Calendario y regalo en UNA sección): mismo lugar,
 // mismo criterio (chunk aparte, solo mientras hay algo navideño)
 const EdicionNavidad = lazy(() => import('../components/promo/EspecialNavidad.jsx').then((m) => ({ default: m.EdicionNavidad })));
+// Descuentos de verano (config/verano.js: servicios, todo enero): mismo lugar y mismo criterio
+const DescuentosVerano = lazy(() => import('../components/promo/DescuentosVerano.jsx'));
 
 /**
- * Qué va en las promos del inicio. `navidad`: si va la «Edición Navidad» (en sus fechas y con al menos un bloque
- * vigente, cada uno con las suyas: vouchers, Promos navideñas —el rango de sus productos en Supabase—, Calendario de
+ * Qué va en las promos del inicio. `navidad`: si va el «Especial Fiestas» (en sus fechas y con al menos un bloque
+ * vigente, cada uno con las suyas: vouchers, Promos de fin de año —el rango de sus productos en Supabase—, Calendario de
  * Adviento visible, regalo con la compra). La usan Especiales y la mini Mar con gorro del hero.
  */
 function useEspeciales() {
@@ -76,7 +78,7 @@ function useEspeciales() {
   const { data: promosNavidad } = usePromosNavidad();
   const { data: productos } = useProducts();
   const { data: regalo } = useRegalo();
-  // Los destacados de Navidad (Calendario de Adviento) van en la Edición Navidad: no se repiten en las promos
+  // Los destacados de Navidad (Calendario de Adviento) van en el Especial Fiestas: no se repiten en las promos
   const destacados = edicion ? EDICION_NAVIDAD.destacados.filter((d) => productos?.some((p) => p.id === d.id)) : [];
   const enPromo = productos?.filter((p) => p.promo && !destacados.some((d) => d.id === p.id)) ?? [];
   const navidenas = edicion && !!promosNavidad?.activa && enPromo.length > 0;
@@ -90,17 +92,18 @@ function useEspeciales() {
 }
 
 /**
- * Promos del inicio: las de siempre (Black Friday, productos) en su sección y debajo la «Edición Navidad». Las Promos
- * navideñas van adentro de la Edición Navidad, debajo de los vouchers, con las Box destacadas. Cuando hay promos de
- * siempre y Edición Navidad comparten un solo fondo salvia: una franja, no dos seguidas.
+ * Promos del inicio: las de siempre (Black Friday, productos) en su sección y debajo el «Especial Fiestas». Las Promos
+ * navideñas van adentro del Especial Fiestas, debajo de los vouchers, con las Box destacadas. Cuando hay promos de
+ * siempre y Especial Fiestas comparten un solo fondo salvia: una franja, no dos seguidas.
  */
 function Especiales() {
   const { navidad, vouchers, navidenas, enPromo, promosNavidad } = useEspeciales();
+  const verano = useVeranoActivo();
   const otras = !navidenas && enPromo.length > 0;
-  if (!navidad && !otras) return null;
+  if (!navidad && !otras && !verano) return null;
   const juntas = navidad && otras;
   const campana = campanaActiva();
-  // Promos navideñas: el último día del rango. Si no, la que termina primero (las promos sin último día no
+  // Promos de fin de año: el último día del rango. Si no, la que termina primero (las promos sin último día no
   // cuentan; si son todas así, no hay "Termina en…")
   const hasta = navidenas
     ? promosNavidad.hasta
@@ -121,6 +124,11 @@ function Especiales() {
   );
   return (
     <div className={juntas ? 'fondo-salvia' : undefined}>
+      {verano && (
+        <Suspense fallback={null}>
+          <DescuentosVerano enInicio />
+        </Suspense>
+      )}
       {otras && promos}
       {navidad && (
         <Suspense fallback={null}>
@@ -256,8 +264,8 @@ function Hero() {
 }
 
 /**
- * Mientras está la «Edición Navidad» (useEspeciales): la mini Mar con gorro, chiquita y redonda arriba a la derecha de
- * la foto, con la píldora «Edición Navidad 🎄»; tocarla baja (suave) al principio de la sección (#navidad, con su
+ * Mientras está el «Especial Fiestas» (useEspeciales): la mini Mar con gorro, chiquita y redonda arriba a la derecha de
+ * la foto, con la píldora «Especial Fiestas 🎉»; tocarla baja (suave) al principio de la sección (#navidad, con su
  * scroll-mt: el header no tapa el título). Se monta recién después del load (igual entra con demora): su foto no
  * compite con la del hero (LCP).
  */

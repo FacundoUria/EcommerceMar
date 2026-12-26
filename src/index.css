@@ -42,7 +42,7 @@
   --color-dorado: #7e602b; /* cursivas destacadas, detalles */
   --color-crema-card: #fffdf8; /* cards, drawer, quick view */
   --color-amarillo: #fed65b; /* SOLO el badge del carrito */
-  /* SOLO lo navideño (vouchers de regalo, del flyer de Mar): bordó/crema-card 9.9 · bordó/arena 8.8 ·
+  /* SOLO las promos de los flyers de Mar (fiestas, Descuentos de verano): bordó/crema-card 9.9 · bordó/arena 8.8 ·
      bordó sobre la cinta dorada 5.1 · crema sobre .btn-bordo 7.6 */
   --color-bordo: #7a2131;
   --color-linea: rgb(34 56 43 / 0.1); /* bordes finos */
@@ -200,6 +200,10 @@
 /* Fondos de sección de borde a borde: transiciones suaves arena → salvia → arena (sin cajas) */
 @utility fondo-salvia {
   background-image: linear-gradient(180deg, var(--color-arena) 0%, var(--color-salvia) 12%, var(--color-salvia) 88%, var(--color-arena) 100%);
+}
+/* Descuentos de verano: crema cálido del flyer, se funde con la arena arriba y abajo */
+@utility fondo-verano {
+  background-image: linear-gradient(180deg, var(--color-arena) 0%, #faefd6 14%, #faefd6 86%, var(--color-arena) 100%);
 }
 @utility fondo-salvia-abajo {
   background-image: linear-gradient(180deg, var(--color-arena) 0%, var(--color-salvia) 40%);

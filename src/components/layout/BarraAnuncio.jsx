@@ -5,7 +5,8 @@ import Icon from '../ui/Icon.jsx';
 import { ANUNCIO } from '../../config/negocio.js';
 import { CAMPANA } from '../../config/promo.js';
 import { NAVIDAD, PROMOS_NAVIDAD, textoNavidad, textoPromosNavidad } from '../../config/navidad.js';
-import { useCampanaActiva, useNavidadActiva } from '../../hooks/useCampana.js';
+import { VERANO } from '../../config/verano.js';
+import { useCampanaActiva, useNavidadActiva, useVeranoActivo } from '../../hooks/useCampana.js';
 import { usePromosNavidad } from '../../hooks/useCatalog.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 
@@ -13,16 +14,17 @@ const CADA_MS = 4000;
 const EASE = [0.22, 1, 0.36, 1];
 
 /**
- * Mensajes de las promos en curso ({ anuncios, anunciosMobile }) o null: Black Friday, Especial de Navidad y Promos
- * navideñas (`promosNavidad`: el rango de las fechas de sus productos en Supabase, o null). Las que
+ * Mensajes de las promos en curso ({ anuncios, anunciosMobile }) o null: Black Friday, Especial de Navidad, Promos
+ * de fin de año (`promosNavidad`: el rango de las fechas de sus productos en Supabase, o null) y Descuentos de verano. Las que
  * conviven rotan, en ese orden.
  */
-function especialesDe(campana, navidad, promosNavidad) {
+function especialesDe(campana, navidad, promosNavidad, verano) {
   const conFecha = (x) => textoPromosNavidad(x, promosNavidad.hasta);
   const lista = [
     campana && { anuncio: CAMPANA.anuncio, anuncioMobile: CAMPANA.anuncioMobile },
     navidad && { anuncio: textoNavidad(NAVIDAD.anuncio), anuncioMobile: NAVIDAD.anuncioMobile.map((x) => textoNavidad(x)) },
     promosNavidad?.activa && { anuncio: conFecha(PROMOS_NAVIDAD.anuncio), anuncioMobile: PROMOS_NAVIDAD.anuncioMobile.map(conFecha) },
+    verano && { anuncio: VERANO.anuncio, anuncioMobile: [VERANO.anuncio] },
   ].filter(Boolean);
   if (!lista.length) return null;
   return { anuncios: lista.map((e) => e.anuncio), anunciosMobile: lista.flatMap((e) => e.anuncioMobile) };
@@ -47,9 +49,10 @@ export default function BarraAnuncio() {
   // mobile, cada uno partido en dos
   const campana = useCampanaActiva();
   const navidad = useNavidadActiva();
+  const verano = useVeranoActivo();
   const { data: promosNavidad } = usePromosNavidad();
   const ancha = useMediaQuery('(min-width: 640px)');
-  const especial = useMemo(() => especialesDe(campana, navidad, promosNavidad), [campana, navidad, promosNavidad]);
+  const especial = useMemo(() => especialesDe(campana, navidad, promosNavidad, verano), [campana, navidad, promosNavidad, verano]);
   const mensajes = useMemo(
     () => (especial ? (ancha ? especial.anuncios : especial.anunciosMobile).map((texto) => ({ texto })) : ANUNCIO),
     [especial, ancha],

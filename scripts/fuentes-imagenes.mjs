@@ -86,6 +86,7 @@ export const FUENTES = {
   // acá: la copia de assets/ ya es el recorte (círculo + gorro, sin las bolitas ni la estrella, fondo transparente
   // y el mismo encuadre que LOGO).
   'banners/vouchers-navidad': { archivo: O('productos', '2026-12-11/WhatsApp Image 2026-12-11 at 13.57.58.jpeg') },
+  'banners/descuentos-verano': { archivo: O('productos', '2026-12-26/WhatsApp Image 2026-12-26 at 18.36.41.jpeg') },
   'marca/mini-mar-navidad': {
     archivo: O('productos', '2026-12-11/WhatsApp Image 2026-12-11 at 14.07.41 (1).jpeg'),
     recorte: { left: 24, top: 0, width: 446, height: 446 },

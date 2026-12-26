@@ -129,7 +129,7 @@ export const useProduct = (id) => useServicio(`product:${id}`, () => service.get
 /** Regalo con la compra vigente (lib/regalo.js) o null: data null también mientras carga. */
 export const useRegalo = () => useServicio('regalo', service.getRegalo);
 /**
- * Promos navideñas ({ desde, hasta, activa }: rango más amplio de las fechas de sus productos en Supabase) o null:
+ * Promos de fin de año ({ desde, hasta, activa }: rango más amplio de las fechas de sus productos en Supabase) o null:
  * data null también mientras carga.
  */
 export const usePromosNavidad = () => useServicio('promosNavidad', service.getPromosNavidad);

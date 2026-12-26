@@ -123,8 +123,9 @@ export default defineConfig({
         // pedía 14 archivos de JS en vez de 8 (peor LCP con red lenta). Las miniaturas (lqip) quedan aparte:
         // se cargan después del load. supabase-js también (~50 KB gzip): va solo en su chunk, aunque en la
         // etapa 2 lo use además /admin, para que nunca caiga en `comun` (lo baja el home).
+        // Lo que comparten los vouchers y los Descuentos de verano (card y flyer), igual: solo se baja en esas promos.
         codeSplitting: {
-          groups: [{ name: 'comun', minShareCount: 2, test: (id) => !/[\/]lqip/.test(id) && !/[\/]@supabase[\/]/.test(id) }],
+          groups: [{ name: 'comun', minShareCount: 2, test: (id) => !/[\/]lqip/.test(id) && !/[\/]@supabase[\/]/.test(id) && !/[\/]promo[\/](CardCodigo|Flyer)\.jsx/.test(id) }],
         },
       },
     },

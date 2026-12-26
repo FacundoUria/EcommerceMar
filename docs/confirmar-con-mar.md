@@ -541,17 +541,15 @@ fin de año**, a los mismos precios: Cepillo viral doble, Day After de Cantú, S
 por error, ya está de nuevo) y Kit de Satén. El regalo del Óleo y la decoración siguen igual. Afuera: vouchers de
 regalo, Box y Calendario de Adviento (oculto).
 
-**Del 1/1 al 31/1/2027**, solo: **Descuentos de verano** (inicio, arriba de /servicios y barra de anuncio).
+**Del 26/12 al 31/1/2027 23:59**: **Descuentos de verano** (inicio, arriba de /servicios y barra de anuncio), para
+reservar ahora y usar en enero. Hasta el 31/12 van arriba del Especial Fiestas; desde el 1/1 quedan solos.
 
 | Descuento | Qué trae | Precio | Código |
 |---|---|---|---|
 | Corte + tratamiento | Corte, tratamiento, finalización y secado | $ 50.000 (antes $ 65.000) | CORTE VERANO |
 | Tratamientos profundos | A elección: Infrarrojo + Células Madres u Ozonoterapia | $ 55.000 (antes $ 70.000) | TRATAMIENTO VERANO |
 
-Confirmar:
+Resuelto (Mar, 26/12):
 
-1. **¿Cuál era la promo «gel y Skala»?** Mar la nombró, pero no está en el flyer. ¿Es el Kit El preferido
-   (shampoo HAN + Supreme Fixer + Skala, $ 28.000) o una nueva? ¿Qué trae, cuánto sale y hasta cuándo va?
-2. **Kit El preferido** (`kit-el-preferido`): oculto y con las fechas del Black Friday. ¿Vuelve? ¿Con qué precio y
-   fechas?
-3. **Las 3 Box**: terminaron el 23/12 y están apagadas. ¿Vuelven o quedan así?
+1. ~~¿Cuál era la promo «gel y Skala»?~~ Era el **Kit El preferido** y **no va**: queda oculto.
+2. ~~¿Vuelven las 3 Box?~~ **Tampoco van**: quedan apagadas (terminaron el 23/12).

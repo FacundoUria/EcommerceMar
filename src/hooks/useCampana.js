@@ -28,8 +28,11 @@ export const useNavidadActiva = () => useVigente(NAVIDAD);
 /** true mientras puede estar el «Especial Fiestas» del inicio (cada bloque además respeta sus fechas). */
 export const useEdicionNavidad = () => useVigente(EDICION_NAVIDAD);
 
-/** true en enero 2027: «Descuentos de verano» (servicios). */
+/** true mientras se ven los «Descuentos de verano» (servicios): 26/12/2026 al 31/1/2027. */
 export const useVeranoActivo = () => useVigente(VERANO);
+
+/** true antes de enero: la barra de anuncio dice «reservá para enero» (VERANO.previa). */
+export const useVeranoPrevia = () => useVigente(VERANO.previa);
 
 /** true en diciembre: guirnalda bajo el header y logo con gorro (config/navidad.js → DECORACION_NAVIDAD). */
 export const useDecoracionNavidad = () => useVigente(DECORACION_NAVIDAD);
